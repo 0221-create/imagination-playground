@@ -4,7 +4,7 @@ create extension if not exists pgcrypto with schema extensions;
 create schema if not exists imagination;
 revoke all on schema imagination from public, anon, authenticated;
 create table imagination.rooms (
- code text primary key check (code ~ '^[0-9]{6}$'), title text not null, key_crypt text not null,
+ code text primary key check (code ~ '^[0-9]{6}$'), title text not null, key_crypt text not null, owner uuid,
  gallery text unique not null, created_at timestamptz not null default now()
 );
 create table imagination.works (
@@ -30,7 +30,7 @@ begin
   exit when not exists(select 1 from imagination.rooms where code=c);
   n:=n+1; if n>50 then raise exception '반 코드를 만들지 못했어요. 다시 눌러 주세요.'; end if;
  end loop;
- insert into imagination.rooms(code,title,key_crypt,gallery) values(c,p_title,extensions.crypt(p_password,extensions.gen_salt('bf',8)),g);
+ insert into imagination.rooms(code,title,key_crypt,gallery,owner) values(c,p_title,extensions.crypt(p_password,extensions.gen_salt('bf',8)),g,auth.uid());
  return jsonb_build_object('code',c,'gallery',g);
 end $$;
 
@@ -109,3 +109,11 @@ create or replace function public.ip_my_status(p_code text,p_items jsonb) return
 $$;
 revoke all on function public.ip_room_exhibit(text),public.ip_my_status(text,jsonb) from public;
 grant execute on function public.ip_room_exhibit(text),public.ip_my_status(text,jsonb) to anon,authenticated;
+
+-- 선생님: 내가 만든 학급 목록(반 코드와 이름만)
+create or replace function public.ip_my_rooms() returns jsonb language sql security definer set search_path='' as $$
+ select coalesce(jsonb_agg(jsonb_build_object('code',code,'title',title,'created',created_at) order by created_at desc),'[]'::jsonb)
+ from imagination.rooms where owner=auth.uid() and auth.uid() is not null;
+$$;
+revoke all on function public.ip_my_rooms() from public,anon;
+grant execute on function public.ip_my_rooms() to authenticated;
