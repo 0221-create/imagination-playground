@@ -380,3 +380,19 @@ body.is-home:not(.entered) header{min-height:min(84vh,720px)}
 body.is-home .topic-tab{background:linear-gradient(180deg,#fff 0,#fffdf5 55%,#fbefd8 100%)!important}
 body.is-home .topic-tab::after{content:'';position:absolute;left:10px;right:10px;top:8px;height:38%;border-radius:22px 22px 60% 60%/22px 22px 30px 30px;background:linear-gradient(180deg,#ffffffcc,#ffffff00);pointer-events:none;z-index:-1}
 header>.student-bar{background:linear-gradient(180deg,#fff 0,#fffdf5 60%,#fbefd8 100%)}
+
+/* ════ 3D 놀이터 (WebGL) ════ */
+header>.hero3d{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:0;pointer-events:none}
+header.has-hero3d .sky-art{display:none}
+header.has-hero3d{background:#8fd3ff}
+header.compact .hero3d{opacity:.7}
+/* 두근이의 말풍선 */
+body.is-home .home-hello{position:relative;width:auto;max-width:min(680px,92%);margin:clamp(10px,3vh,34px) auto 18px;padding:18px 30px 16px;background:#fff;border:5px solid #8a63ff;border-radius:40px;color:var(--ink);-webkit-text-stroke:0;text-shadow:none;font-size:clamp(22px,2.8vw,34px);line-height:1.3;box-shadow:0 8px 0 #6540e0,0 22px 30px -12px #1f2d5c88}
+body.is-home .home-hello b{color:#8a63ff}
+body.is-home .home-hello::before{content:'💗 두근이';position:absolute;left:24px;top:-22px;font-size:17px;background:#8a63ff;color:#fff;border-radius:999px;padding:3px 14px;box-shadow:0 3px 0 #6540e0}
+body.is-home .home-hello::after{content:'';position:absolute;left:18%;bottom:-30px;width:34px;height:34px;background:#fff;border-right:5px solid #8a63ff;border-bottom:5px solid #8a63ff;transform:skewX(-20deg) rotate(45deg);border-bottom-right-radius:8px}
+body.is-home .home-hello .change-tag{-webkit-text-stroke:0}
+/* 3D 친구들이 보이도록 아래쪽 자리 비우기 */
+body.is-home header.has-hero3d{padding-bottom:clamp(150px,21vh,200px)}
+body.is-home header.has-hero3d.compact{padding-bottom:12px}
+header nav:not(.topic-tabs){flex-wrap:wrap;row-gap:6px}

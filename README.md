@@ -62,6 +62,10 @@
 
 QR 라이브러리: Kazuhiko Arase의 qrcode-generator 1.4.4, MIT 라이선스. qrcode.js의 저작권 표기를 유지합니다.
 
+## 첫 화면 3D 놀이터
+
+hero3d.js가 three.js로 보송보송한 펠트 느낌의 3D 친구들(두근이 · 곰 · 고양이 · 공룡 · 병아리 · 토끼 · 펭귄 · 여우)과 어린이 둘, 무지개·열기구·그네·미끄럼틀·나무·꽃을 그립니다. 두근이는 이 사이트의 안내 친구입니다. WebGL이 안 되는 기기에서는 그림(sky.js)이 대신 나옵니다. 화면을 내리면 3D 그리기를 멈춰 컴퓨터 부담을 줄입니다.
+
 ## 사진과 라이브러리
 
 - 관찰 탐정 사진: 위키미디어 공용 CC0 — [Red car toy](https://commons.wikimedia.org/wiki/File:Red_car_toy.jpg)(Jebulon), [Toy house](https://commons.wikimedia.org/wiki/File:Toy_house.jpg)(Darakshanehaluddin), [Coffee mug and biscuit](https://commons.wikimedia.org/wiki/File:Coffee_mug_and_biscuit_(Unsplash).jpg)(Daria Nepriakhina). 위키미디어 서버에서 바로 불러옵니다.
