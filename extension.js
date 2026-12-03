@@ -75,7 +75,9 @@ function toyPose(move,p){const S=Math.sin,P=Math.PI*2,o={x:0,y:0,rot:0,sx:1,sy:1
  else if(move==='step'){const st=S(p*P);o.x=st*95;o.lL=Math.max(0,S(p*P*2))*20;o.lR=Math.max(0,-S(p*P*2))*20;o.aL=.5+st*.45;o.aR=.5-st*.45;o.rot=st*.05}
  else if(move==='squat'){const k=Math.abs(S(p*P));o.y=k*38;o.bend=k;o.aL=o.aR=.25+k*1.25;o.front=k>.4}
  return o}
-function toyDraw(c,kind,move='still',phase=0){clear(c,800,560,'#effaf4');const g=c.createRadialGradient(400,200,50,400,260,420);g.addColorStop(0,'#fffde5');g.addColorStop(1,'#d4eee4');c.fillStyle=g;c.fillRect(0,0,800,560);ellipse(c,400,467,270,43,'#8cbaa9',null);ellipse(c,400,452,270,43,'#c8dec7',null);for(let i=0;i<7;i++){ellipse(c,120+i*92,58,9,9,['#ffc56d','#94b9ee','#e5a4bd'][i%3],null)}const o=toyPose(move,phase);c.save();c.translate(400+o.x,310+o.y);c.rotate(o.rot);c.scale(o.sx,o.sy);c.shadowColor='#29372733';c.shadowBlur=8;c.shadowOffsetY=5;const color=kind==='robot'?'#d8a365':kind==='bear'?'#ce9c76':'#e8d6c5';
+function toyDraw(c,kind,move='still',phase=0){clear(c,800,560,'#effaf4');const g=c.createRadialGradient(400,200,50,400,260,420);g.addColorStop(0,'#fffde5');g.addColorStop(1,'#d4eee4');c.fillStyle=g;c.fillRect(0,0,800,560);ellipse(c,400,467,270,43,'#8cbaa9',null);ellipse(c,400,452,270,43,'#c8dec7',null);for(let i=0;i<7;i++){ellipse(c,120+i*92,58,9,9,['#ffc56d','#94b9ee','#e5a4bd'][i%3],null)}toyFigure(c,kind,move,phase,400,310,1);
+ txt(c,'나만의 장난감 무대',400,525,22,'#466759')}
+function toyFigure(c,kind,move='still',phase=0,cx=400,cy=310,sc=1){c.save();c.translate(cx,cy);c.scale(sc,sc);c.translate(-400,-310);const o=toyPose(move,phase);c.save();c.translate(400+o.x,310+o.y);c.rotate(o.rot);c.scale(o.sx,o.sy);c.shadowColor='#29372733';c.shadowBlur=8;c.shadowOffsetY=5;const color=kind==='robot'?'#d8a365':kind==='bear'?'#ce9c76':'#e8d6c5';
  const drawArm=side=>{const a=side<0?o.aL:o.aR;c.save();c.translate(side*67,-10);c.rotate(-side*a);rect(c,-17,-18,34,112,color,kind==='robot'?9:25,'#7e6652');c.restore()};
  if(!o.front){drawArm(-1);drawArm(1)}
  for(const side of [-1,1]){const lift=side<0?o.lL:o.lR;rect(c,side*(35+o.bend*14)-22,80-lift,44,82-o.bend*38,color,15,'#7e6652')}
@@ -85,7 +87,7 @@ function toyDraw(c,kind,move='still',phase=0){clear(c,800,560,'#effaf4');const g
  c.restore();
  if(o.fx==='clap'){c.save();txt(c,'짝!',400+o.x,310+o.y+20,40,'#e76f51');for(let i=0;i<6;i++){const a=i*Math.PI/3;line(c,400+o.x+Math.cos(a)*40,350+o.y+Math.sin(a)*40,400+o.x+Math.cos(a)*58,350+o.y+Math.sin(a)*58,'#f4a261',5)}c.restore()}
  if(o.fx==='hooray'){for(let i=0;i<5;i++)star(c,250+i*75,90+(i%2)*30,14,['#ffd166','#ef476f','#06d6a0','#118ab2','#ffd166'][i])}
- txt(c,'나만의 장난감 무대',400,525,22,'#466759')}
+c.restore()}
 function renderDance(){const seq=$('#dance-sequence');seq.replaceChildren();dance.forEach((m,i)=>seq.append(button(`${i+1}. ${MOVES[m]}`,()=>{stopDance();dance.splice(i,1);renderDance()})));if(!dance.length)seq.append(element('span','위에서 동작 카드를 골라요.'));$('#dance-undo').disabled=!dance.length;$('#dance-play').disabled=!dance.length;toyDraw($('#toy-canvas').getContext('2d'),$('#toy-kind').value)}
 Object.entries(MOVES).forEach(([k,t])=>$('#dance-palette').append(button(t,()=>{stopDance();if(dance.length>=8){$('#dance-status').textContent='8개가 모두 찼어요. 순서 카드를 누르면 뺄 수 있어요.';return}dance.push(k);renderDance()})));
 function stopDance(){dancing=false;cancelAnimationFrame(danceFrame);$('#dance-sequence').querySelectorAll('button').forEach(b=>b.classList.remove('active'));toyDraw($('#toy-canvas').getContext('2d'),$('#toy-kind').value);$('#dance-status').textContent='춤을 멈췄어요. 순서를 바꾸거나 다시 시작해요.'}

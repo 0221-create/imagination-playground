@@ -13,12 +13,13 @@ const SONGS={
  bridge:{name:'런던 다리',pic:'🌉',bars:[[['G4',1.5],['A4',.5]],[['G4',1],['F4',1]],[['E4',1],['F4',1]],[['G4',2]],[['D4',1],['E4',1]],[['F4',2]],[['E4',1],['F4',1]],[['G4',2]]]},
  march:{name:'통통 장난감 행진',pic:'🥁',bars:[[['C5',.5],['G4',.5],['E4',.5],['G4',.5]],[['C5',1],['C5',1]],[['A4',.5],['F4',.5],['A4',.5],['C5',.5]],[['B4',1],['G4',1]],[['E5',.5],['D5',.5],['C5',.5],['B4',.5]],[['A4',1],['F4',1]],[['G4',.5],['B4',.5],['D5',.5],['B4',.5]],[['C5',2]]]}
 };
-window.toySong='star';
+window.toySong='star';window.TOY_SONGS=SONGS;
 let ctx;
 function audio(){try{ctx??=new(window.AudioContext||window.webkitAudioContext)();ctx.resume();return ctx}catch{return null}}
 function playBar(bar,beatSec,when){const a=audio();if(!a)return;let t=when??a.currentTime+.02;bar.forEach(([n,b])=>{const o=a.createOscillator(),o2=a.createOscillator(),g=a.createGain();o.type='triangle';o2.type='sine';o.frequency.value=N[n];o2.frequency.value=N[n]*2;o.connect(g);o2.connect(g);g.connect(a.destination);const d=b*beatSec;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.13,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+Math.max(.15,d*.95));o.start(t);o2.start(t);o.stop(t+d);o2.stop(t+d);t+=d})}
 // 춤 동작이 바뀔 때마다 부르는 tone()을 노래로 바꿔요 (소리 켜짐일 때만)
 window.songOn=true;
+window.playToyBar=(bar,sec,when)=>playBar(bar,sec,when);window.toyAudio=()=>audio();
 window.tone=function(){if(!window.songOn)return;const s=SONGS[window.toySong]||SONGS.star;const tempo=+($('#dance-tempo')?.value||100);const i=(typeof beat==='number'&&beat>=0?beat:0)%s.bars.length;playBar(s.bars[i],60/tempo)};
 function preview(id){const s=SONGS[id],sec=60/100,a=audio();if(!a)return;let t=a.currentTime+.05;s.bars.slice(0,4).forEach(bar=>{playBar(bar,sec,t);t+=2*sec})}
 // 브라우저는 사용자가 누른 순간에만 소리를 켤 수 있어요: 춤추기를 누르는 순간 소리 장치를 깨워 둬요

@@ -418,3 +418,12 @@ header nav:not(.topic-tabs){flex-wrap:wrap;row-gap:6px}
 .step-panel>summary::-webkit-details-marker{display:none}
 @media(max-width:850px){.stepper{gap:6px}.step-dot{font-size:12px;padding:8px 2px 10px;border-radius:16px}.step-ic{font-size:22px}.step-name{white-space:normal;line-height:1.2}}
 @media(prefers-reduced-motion:reduce){.step-in{animation:none}}
+
+/* ════ 우리 반 무대 ════ */
+.room-doors{grid-template-columns:repeat(4,minmax(0,1fr))}
+.door-stage{--c:#ff9f1c;--c-dark:#d97a00;--c-soft:#fff0d6}
+.stage-wrap{margin:14px 0;border-radius:24px;overflow:hidden;border:5px solid #fff;box-shadow:0 8px 0 #1f2d5c22,0 22px 34px -14px #1f2d5c66,0 0 0 3px #ffd6a0}
+#stage-canvas{display:block;width:100%;height:auto;background:#2b1747}
+#stage-songs .count{font-size:12px;color:var(--ink-soft)}
+#stage-songs button:disabled{opacity:.5}
+@media(max-width:1100px) and (min-width:851px){.room-doors{grid-template-columns:repeat(2,minmax(0,1fr))}}

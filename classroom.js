@@ -11,6 +11,7 @@ section.innerHTML=`
  <div class="room-doors">
   <button class="door door-student" data-go="student" type="button"><span class="door-icon" aria-hidden="true">🎒</span><b>반 코드 넣기</b><small>선생님께 작품을 보내요</small></button>
   <button class="door door-gallery" data-go="gallery" type="button"><span class="door-icon" aria-hidden="true">🖼️</span><b>우리 반 전시관</b><small>친구들 작품을 구경해요</small></button>
+  <button class="door door-stage" data-go="stage" type="button"><span class="door-icon" aria-hidden="true">🎭</span><b>우리 반 무대</b><small>장난감들이 노래에 맞춰 춤춰요</small></button>
   <button class="door door-teacher" data-go="teacher" type="button"><span class="door-icon" aria-hidden="true">🧑‍🏫</span><b>선생님</b><small>학급 만들기 · 제출물 확인</small></button>
  </div>
 </div>
@@ -32,6 +33,17 @@ section.innerHTML=`
   <div class="student-bar" id="gallery-code-bar"><label>반 코드 (숫자 6개)<input id="gallery-code" maxlength="6" inputmode="numeric" autocomplete="off" placeholder="예: 123456"></label><button id="gallery-open" type="button">전시관 열기</button></div>
   <button id="exhibition-refresh" class="secondary" type="button" hidden>전시관 새로 보기</button>
   <div id="exhibition-gallery" class="gallery-grid"></div>
+ </div>
+</div>
+
+<div class="room-view" data-view="stage" hidden>${back}
+ <div class="panel" id="class-stage">
+  <h3>🎭 우리 반 무대</h3>
+  <p id="stage-msg" class="hint">장난감 무대에서 보낸 친구들의 장난감이 같은 노래끼리 무대에 올라 함께 춤춰요.</p>
+  <div class="student-bar" id="stage-code-bar" hidden><label>반 코드 (숫자 6개)<input id="stage-code" maxlength="6" inputmode="numeric" autocomplete="off" placeholder="예: 123456"></label><button id="stage-open" type="button">무대 열기</button></div>
+  <div id="stage-songs" class="choices pic-choices song-choices" role="group" aria-label="노래 고르기"></div>
+  <div class="stage-wrap"><canvas id="stage-canvas" width="960" height="540" aria-label="우리 반 장난감 무대"></canvas></div>
+  <div class="choices center"><button id="stage-play" type="button">▶ 공연 시작</button><button id="stage-stop" class="secondary" type="button">■ 멈추기</button></div>
  </div>
 </div>
 
@@ -89,11 +101,13 @@ try{const s=JSON.parse(sessionStorage.getItem('imagination-teacher-session')||'n
 function go(view,init){if(['menu','create','review'].includes(view)&&!teacherAccess)view='teacher';if(view==='teacher'&&teacherAccess)view='menu';
  section.querySelectorAll('.room-view').forEach(v=>{v.hidden=v.dataset.view!==view});section.dataset.view=view;
  const v=q(`.room-view[data-view="${view}"]`);v.classList.remove('view-enter');void v.offsetWidth;v.classList.add('view-enter');
- if(view==='student')myStatus();if(view==='gallery')exhibit();if(view==='menu')loadMyRooms();
+ if(view==='student')myStatus();if(view==='stage')window.dispatchEvent(new Event('class-stage'));if(view!=='stage')window.dispatchEvent(new Event('class-stage-leave'));if(view==='gallery')exhibit();if(view==='menu')loadMyRooms();
  if(init)return;const t=v.querySelector('h3,.door');if(t&&view!=='hub'){t.setAttribute('tabindex','-1');t.focus({preventScroll:true})}
  section.querySelector('.section-title').scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}
 section.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)go(b.dataset.go)});
 window.classroomGo=go;
+window.classStageWorks=async()=>{const isToy=w=>w.topic==='toys'&&w.data&&Array.isArray(w.data.dance);if(cloud.length)return {mode:'teacher',works:cloud.filter(isToy)};const code=(P.readLocal('imagination-room','')||'').trim();if(!/^\d{6}$/.test(code))return {need:true};const r=await rpc('ip_room_exhibit',{p_code:code});return {mode:'class',works:r.filter(P.validWork).filter(isToy)}};
+window.classStageSetCode=v=>{P.putLocal('imagination-room',v);q('#room-code').value=v;q('#gallery-code').value=v};
 
 q('#connection-note').textContent=online?'작품은 먼저 선생님께 보내요. 선생님이 전시한 작품만 친구들에게 보여요.':'온라인 작품함 연결 준비 중이에요. 지금은 작품 파일을 내려받아 선생님께 전달해요.';
 const savedRoom=params.get('class')||P.readLocal('imagination-room','');
