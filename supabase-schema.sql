@@ -86,3 +86,19 @@ revoke all on function public.ip_create_room(text) from public,anon;
 grant execute on function public.ip_create_room(text) to authenticated;
 revoke all on function public.ip_submit(text,text,jsonb),public.ip_teacher_read(text,text),public.ip_review(text,text,text,text,boolean),public.ip_delete_work(text,text,text),public.ip_exhibit(text,boolean) from public;
 grant execute on function public.ip_submit(text,text,jsonb),public.ip_teacher_read(text,text),public.ip_review(text,text,text,text,boolean),public.ip_delete_work(text,text,text),public.ip_exhibit(text,boolean) to anon,authenticated;
+
+-- 우리 반 탭: 반 코드를 아는 학생은 선생님이 전시한 작품만 볼 수 있어요.
+create or replace function public.ip_room_exhibit(p_code text) returns jsonb language sql security definer set search_path='' as $$
+ select coalesce(jsonb_agg(w.work order by w.updated_at desc),'[]'::jsonb)
+ from imagination.works w where w.room=p_code and w.published;
+$$;
+
+-- 학생: 내가 보낸 작품의 전시 여부와 선생님 한마디를 확인해요(제출 열쇠가 맞는 작품만).
+create or replace function public.ip_my_status(p_code text,p_items jsonb) returns jsonb language sql security definer set search_path='' as $$
+ select coalesce(jsonb_agg(jsonb_build_object('id',w.id,'title',w.work->>'title','topic',w.work->>'topic','feedback',w.feedback,'published',w.published,'updated',w.updated_at) order by w.updated_at desc),'[]'::jsonb)
+ from imagination.works w
+ join jsonb_array_elements(case when jsonb_typeof(p_items)='array' and jsonb_array_length(p_items)<=100 then p_items else '[]'::jsonb end) i
+   on w.room=p_code and w.id=i->>'id' and w.token_hash=sha256(convert_to(coalesce(i->>'token',''),'UTF8'));
+$$;
+revoke all on function public.ip_room_exhibit(text),public.ip_my_status(text,jsonb) from public;
+grant execute on function public.ip_room_exhibit(text),public.ip_my_status(text,jsonb) to anon,authenticated;

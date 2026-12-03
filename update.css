@@ -39,3 +39,11 @@ main>section{padding-top:35px}
 @media(max-width:380px){.tab-text b{font-size:12.5px}}
 @media(prefers-reduced-motion:reduce){.tab-enter{animation:none}}
 @media print{.topic-tabs{display:none}}
+/* 우리 반: 내가 보낸 작품 */
+#my-submits{margin:1.2rem 0}
+.submit-list{list-style:none;padding:0;margin:.6rem 0;display:grid;gap:.5rem}
+.submit-list li{background:#fff;border:2px solid #e3e5f5;border-radius:14px;padding:.7rem 1rem}
+.submit-list .badge{color:#6b6f86}
+.submit-list .badge.on{color:#2e7d4f;font-weight:700}
+.submit-list .feedback{margin:.4rem 0 0;padding:.5rem .7rem;background:#fff7dc;border-radius:10px}
+#exhibition-refresh{margin:.4rem 0 .8rem}
