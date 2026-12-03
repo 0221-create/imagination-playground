@@ -117,3 +117,57 @@ create or replace function public.ip_my_rooms() returns jsonb language sql secur
 $$;
 revoke all on function public.ip_my_rooms() from public,anon;
 grant execute on function public.ip_my_rooms() to authenticated;
+
+-- 선생님 학급 관리: 로그인한 선생님은 자기 학급을 비밀번호 없이 관리
+create or replace function public.ip_my_rooms() returns jsonb language sql security definer set search_path='' as $$
+ select coalesce(jsonb_agg(jsonb_build_object('code',r.code,'title',r.title,'created',r.created_at,'gallery',r.gallery,
+  'works',(select count(*) from imagination.works w where w.room=r.code),
+  'shown',(select count(*) from imagination.works w where w.room=r.code and w.published),
+  'students',(select count(distinct w.work#>>'{student,number}') from imagination.works w where w.room=r.code)) order by r.created_at desc),'[]'::jsonb)
+ from imagination.rooms r where auth.uid() is not null and r.owner=auth.uid();
+$$;
+create or replace function public.ip_teacher_read(p_code text,p_key text) returns jsonb language plpgsql security definer set search_path='' as $$
+declare r imagination.rooms; result jsonb;
+begin
+ select * into r from imagination.rooms where code=p_code and (key_crypt=extensions.crypt(coalesce(p_key,''),key_crypt) or (owner is not null and owner=auth.uid()));
+ if not found then raise exception '반 코드 또는 학급 비밀번호를 확인해 주세요.'; end if;
+ select coalesce(jsonb_agg(work||jsonb_build_object('feedback',feedback,'published',published,'share',share) order by updated_at desc),'[]'::jsonb) into result from imagination.works where room=p_code;
+ return jsonb_build_object('code',r.code,'gallery',r.gallery,'title',r.title,'works',result);
+end $$;
+create or replace function public.ip_review(p_code text,p_key text,p_id text,p_feedback text,p_publish boolean) returns jsonb language plpgsql security definer set search_path='' as $$
+begin
+ if not exists(select 1 from imagination.rooms where code=p_code and (key_crypt=extensions.crypt(coalesce(p_key,''),key_crypt) or (owner is not null and owner=auth.uid()))) then raise exception '학급 비밀번호를 확인해 주세요.'; end if;
+ if length(p_feedback)>120 then raise exception '피드백은 120자 이내로 적어 주세요.'; end if;
+ update imagination.works set feedback=p_feedback,published=p_publish where room=p_code and id=p_id;
+ if not found then raise exception '작품이 없습니다.'; end if;
+ return jsonb_build_object('saved',true);
+end $$;
+create or replace function public.ip_delete_work(p_code text,p_key text,p_id text) returns jsonb language plpgsql security definer set search_path='' as $$
+begin
+ if not exists(select 1 from imagination.rooms where code=p_code and (key_crypt=extensions.crypt(coalesce(p_key,''),key_crypt) or (owner is not null and owner=auth.uid()))) then raise exception '학급 비밀번호를 확인해 주세요.'; end if;
+ delete from imagination.works where room=p_code and id=p_id;
+ return jsonb_build_object('deleted',true);
+end $$;
+create or replace function public.ip_room_update(p_code text,p_title text,p_password text) returns jsonb language plpgsql security definer set search_path='' as $$
+begin
+ if auth.uid() is null or not exists(select 1 from imagination.rooms where code=p_code and owner=auth.uid()) then raise exception '내가 만든 학급만 바꿀 수 있어요.'; end if;
+ if p_title is not null then if length(trim(p_title))=0 or length(p_title)>30 then raise exception '학급 이름을 확인해 주세요.'; end if; update imagination.rooms set title=trim(p_title) where code=p_code; end if;
+ if p_password is not null then if length(p_password)<6 or length(p_password)>30 then raise exception '학급 비밀번호는 6~30자로 정해 주세요.'; end if; update imagination.rooms set key_crypt=extensions.crypt(p_password,extensions.gen_salt('bf',8)) where code=p_code; end if;
+ return jsonb_build_object('saved',true);
+end $$;
+create or replace function public.ip_room_delete(p_code text) returns jsonb language plpgsql security definer set search_path='' as $$
+begin
+ if auth.uid() is null then raise exception '선생님 로그인이 필요해요.'; end if;
+ delete from imagination.rooms where code=p_code and owner=auth.uid();
+ if not found then raise exception '내가 만든 학급만 지울 수 있어요.'; end if;
+ return jsonb_build_object('deleted',true);
+end $$;
+create or replace function public.ip_room_claim(p_code text,p_key text) returns jsonb language plpgsql security definer set search_path='' as $$
+begin
+ if auth.uid() is null then raise exception '선생님 로그인이 필요해요.'; end if;
+ update imagination.rooms set owner=auth.uid() where code=p_code and owner is null and key_crypt=extensions.crypt(coalesce(p_key,''),key_crypt);
+ if not found then raise exception '반 코드와 비밀번호를 확인해 주세요. 다른 선생님의 학급은 가져올 수 없어요.'; end if;
+ return jsonb_build_object('claimed',true);
+end $$;
+revoke all on function public.ip_room_update(text,text,text),public.ip_room_delete(text),public.ip_room_claim(text,text) from public,anon;
+grant execute on function public.ip_room_update(text,text,text),public.ip_room_delete(text),public.ip_room_claim(text,text) to authenticated;

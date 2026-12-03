@@ -452,3 +452,21 @@ header nav:not(.topic-tabs){flex-wrap:wrap;row-gap:6px}
 /* 전시관: 움직이는 모습 보기 */
 .motion-btn{width:100%;margin:10px 0 2px;font-size:16px!important;--c:#ff7aa8;--c-dark:#e0517f;--c-text:#fff}
 .motion-canvas{display:block;width:100%;height:190px;object-fit:contain;background:#f5f7fc;border-radius:18px}
+
+/* ════ 선생님 학급 관리 ════ */
+#classroom .section-title{position:relative}
+.teacher-chip{position:absolute;right:0;top:4px}
+.teacher-chip button{font-size:15px;padding:8px 14px;min-height:42px}
+.room-doors.pair{grid-template-columns:repeat(3,minmax(0,1fr))}
+.door-manage{--c:#ff9f1c;--c-dark:#d97a00;--c-soft:#fff0d6}
+.manage-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:18px;margin-top:10px}
+.manage-card{background:linear-gradient(180deg,#fff,#fffaf0);border:3px solid #ffe0a8;border-radius:24px;padding:18px;box-shadow:0 6px 0 #f3c77a,0 14px 22px -10px #1f2d5c44}
+.manage-top{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.manage-top .big{font-family:var(--font-fun);font-size:34px;letter-spacing:.12em;color:var(--ink)}
+.manage-title{font-family:var(--font-fun);font-weight:400;font-size:21px}
+.manage-stat{margin:4px 0 10px;font-size:15px}
+.manage-card .choices button{font-size:14px;padding:7px 11px;min-height:40px}
+.manage-extra{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.manage-extra input{flex:1;min-width:140px}
+.manage-extra .qr-card{width:150px}
+@media(max-width:850px){.teacher-chip{position:static;margin-top:8px}.room-doors.pair{grid-template-columns:1fr}}

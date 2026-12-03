@@ -72,3 +72,9 @@ hero3d.js가 three.js로 보송보송한 펠트 느낌의 3D 친구들(두근이
 - 관찰 탐정 사진: 위키미디어 공용 CC0 — [Red car toy](https://commons.wikimedia.org/wiki/File:Red_car_toy.jpg)(Jebulon), [Toy house](https://commons.wikimedia.org/wiki/File:Toy_house.jpg)(Darakshanehaluddin), [Coffee mug and biscuit](https://commons.wikimedia.org/wiki/File:Coffee_mug_and_biscuit_(Unsplash).jpg)(Daria Nepriakhina). 위키미디어 서버에서 바로 불러옵니다.
 - 3D 동물: [three.js](https://threejs.org) 0.160(MIT), jsDelivr에서 불러옵니다. 연결이 안 되면 그림으로 보기만 나옵니다.
 - 장난감 노래: 반짝반짝 작은 별·떴다 떴다 비행기·런던 다리는 저작권이 끝난 전래 선율, 통통 장난감 행진은 이 사이트용으로 만든 선율입니다.
+
+
+## 선생님 학급 관리
+- 우리 반 탭 오른쪽 위 **🧑‍🏫 선생님 로그인** 버튼으로 로그인해요.
+- 선생님 메뉴의 **🗂️ 내 학급 관리**에서 학급별 친구·제출·전시 수를 보고, 제출물 보기(비밀번호 없이)·QR 보기·이름 바꾸기·비밀번호 바꾸기·학급 지우기를 할 수 있어요.
+- 로그인 전에 만든 학급은 ‘다른 기기에서 만든 학급 가져오기’에 반 코드와 학급 비밀번호를 넣으면 내 학급이 돼요.

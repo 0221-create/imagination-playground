@@ -6,7 +6,7 @@ const online=Boolean(config.url&&config.key),params=new URLSearchParams(location
 const section=E('section');section.id='classroom';
 const back='<button class="back quiet" data-go="hub" type="button">← 우리 반 처음으로</button>';
 section.innerHTML=`
-<div class="section-title"><span class="kicker">서로의 상상을 만나요</span><h2>우리 반</h2><p id="connection-note"></p></div>
+<div class="section-title"><span class="kicker">서로의 상상을 만나요</span><h2>우리 반</h2><p id="connection-note"></p><div class="teacher-chip"><button id="teacher-chip" type="button" class="secondary">🧑‍🏫 선생님 로그인</button></div></div>
 <div class="room-view" data-view="hub">
  <div class="room-doors">
   <button class="door door-student" data-go="student" type="button"><span class="door-icon" aria-hidden="true">🎒</span><b>반 코드 넣기</b><small>선생님께 작품을 보내요</small></button>
@@ -61,8 +61,18 @@ section.innerHTML=`
  <div class="room-doors pair">
   <button class="door door-create" data-go="create" type="button"><span class="door-icon" aria-hidden="true">🏫</span><b>새 온라인 학급 만들기</b><small>반 코드를 만들고 비밀번호를 정해요</small></button>
   <button class="door door-review" data-go="review" type="button"><span class="door-icon" aria-hidden="true">📬</span><b>온라인 제출물 확인</b><small>작품을 보고 한마디 · 전시해요</small></button>
+  <button class="door door-manage" data-go="manage" type="button"><span class="door-icon" aria-hidden="true">🗂️</span><b>내 학급 관리</b><small>이름 · 비밀번호 · QR · 지우기</small></button>
  </div>
- <div class="panel" id="my-rooms-panel" hidden><h3>내가 만든 학급</h3><ul id="my-rooms" class="room-list"></ul></div>
+</div>
+
+<div class="room-view" data-view="manage" hidden><button class="back quiet" data-go="menu" type="button">← 선생님 메뉴</button>
+ <div class="panel">
+  <h3>🗂️ 내 학급 관리</h3>
+  <p class="hint">내가 만든 학급이에요. 로그인한 선생님은 학급 비밀번호 없이 제출물을 볼 수 있어요.</p>
+  <p id="manage-status" role="status"></p>
+  <div id="manage-list" class="manage-list"></div>
+ </div>
+ <details class="panel"><summary>다른 기기에서 만든 학급 가져오기</summary><p class="hint">로그인하기 전에 만든 학급은 반 코드와 학급 비밀번호로 내 학급에 넣을 수 있어요.</p><div class="student-bar"><label>반 코드<input id="claim-code" maxlength="6" inputmode="numeric" autocomplete="off"></label><label>학급 비밀번호<input id="claim-key" type="password" maxlength="30" autocomplete="off"></label><button id="claim-room" type="button">내 학급으로 가져오기</button></div></details>
 </div>
 
 <div class="room-view" data-view="create" hidden><button class="back quiet" data-go="menu" type="button">← 선생님 메뉴</button>
@@ -98,10 +108,10 @@ const q=s=>section.querySelector(s);
 // ---- 화면 전환 ----
 let teacherAccess='',teacherEmail='';
 try{const s=JSON.parse(sessionStorage.getItem('imagination-teacher-session')||'null');if(s&&s.exp>Date.now()){teacherAccess=s.token;teacherEmail=s.email}}catch{}
-function go(view,init){if(['menu','create','review'].includes(view)&&!teacherAccess)view='teacher';if(view==='teacher'&&teacherAccess)view='menu';
+function go(view,init){if(['menu','create','review','manage'].includes(view)&&!teacherAccess)view='teacher';if(view==='teacher'&&teacherAccess)view='menu';
  section.querySelectorAll('.room-view').forEach(v=>{v.hidden=v.dataset.view!==view});section.dataset.view=view;
  const v=q(`.room-view[data-view="${view}"]`);v.classList.remove('view-enter');void v.offsetWidth;v.classList.add('view-enter');
- if(view==='student')myStatus();if(view==='stage')window.dispatchEvent(new Event('class-stage'));if(view!=='stage')window.dispatchEvent(new Event('class-stage-leave'));if(view==='gallery')exhibit();if(view==='menu')loadMyRooms();
+ if(view==='student')myStatus();if(view==='stage')window.dispatchEvent(new Event('class-stage'));if(view!=='stage')window.dispatchEvent(new Event('class-stage-leave'));if(view==='gallery')exhibit();if(view==='menu'||view==='review')loadMyRooms();if(view==='manage')renderManage(true);
  if(init)return;const t=v.querySelector('h3,.door');if(t&&view!=='hub'){t.setAttribute('tabindex','-1');t.focus({preventScroll:true})}
  section.querySelector('.section-title').scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}
 section.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)go(b.dataset.go)});
@@ -116,7 +126,7 @@ if(params.get('class')&&/^\d{6}$/.test(params.get('class')))P.putLocal('imaginat
 q('#teacher-room-code').value=P.readLocal('imagination-teacher-room','');
 q('#teacher-room-code').onchange=()=>P.putLocal('imagination-teacher-room',q('#teacher-room-code').value.trim());
 
-async function rpc(name,args,auth){if(!online)throw Error('온라인 저장소가 아직 연결되지 않았어요. 작품 파일로 전달해 주세요.');const headers={apikey:config.key,'Content-Type':'application/json'};if(auth){if(!teacherAccess)throw Error('먼저 선생님 계정으로 로그인해 주세요.');headers.Authorization='Bearer '+teacherAccess}const r=await fetch(config.url+'/rest/v1/rpc/'+name,{method:'POST',headers,body:JSON.stringify(args),signal:AbortSignal.timeout(20000)});if(!r.ok){const body=await r.json().catch(()=>({}));if(r.status===401&&auth){signOut();throw Error('로그인이 끝났어요. 다시 로그인해 주세요.')}throw Error(body.message||'연결하지 못했어요. 반 코드와 학급 비밀번호를 확인해 주세요.')}return r.json()}
+async function rpc(name,args,auth){if(!online)throw Error('온라인 저장소가 아직 연결되지 않았어요. 작품 파일로 전달해 주세요.');const headers={apikey:config.key,'Content-Type':'application/json'};if(auth&&!teacherAccess)throw Error('먼저 선생님 계정으로 로그인해 주세요.');if(teacherAccess)headers.Authorization='Bearer '+teacherAccess;const r=await fetch(config.url+'/rest/v1/rpc/'+name,{method:'POST',headers,body:JSON.stringify(args),signal:AbortSignal.timeout(20000)});if(!r.ok){const body=await r.json().catch(()=>({}));if(r.status===401&&teacherAccess){signOut();go('teacher');throw Error('로그인이 끝났어요. 다시 로그인해 주세요.')}throw Error(body.message||'연결하지 못했어요. 반 코드와 학급 비밀번호를 확인해 주세요.')}return r.json()}
 
 // ---- 학생 ----
 q('#join-room').onclick=()=>{const v=q('#room-code').value.trim();if(!/^\d{6}$/.test(v)){q('#room-status').textContent='반 코드는 숫자 6개예요. 다시 확인해 주세요.';return}P.putLocal('imagination-room',v);q('#gallery-code').value=v;q('#room-status').textContent='반 코드를 기억했어요! 이제 내 작품함에서 작품을 보낼 수 있어요.';myStatus()};
@@ -130,10 +140,18 @@ async function exhibit(){const token=params.get('work')||params.get('gallery'),c
 
 // ---- 선생님 로그인 ----
 function saveSession(token,expiresIn){sessionStorage.setItem('imagination-teacher-session',JSON.stringify({token,email:teacherEmail,exp:Date.now()+Math.max(60,(expiresIn||3600)-60)*1000}))}
-function signOut(){teacherAccess='';teacherEmail='';sessionStorage.removeItem('imagination-teacher-session');q('#teacher-key').value='';cloud=[];renderTeacher()}
+function signOut(){teacherAccess='';teacherEmail='';sessionStorage.removeItem('imagination-teacher-session');q('#teacher-key').value='';cloud=[];myRooms=[];renderTeacher();chip()}
 q('#teacher-login-form').onsubmit=async e=>{e.preventDefault();if(!online){q('#login-status').textContent='온라인 저장소가 아직 연결되지 않았어요.';return}q('#teacher-signin').disabled=true;q('#login-status').textContent='로그인하는 중이에요…';try{const r=await fetch(config.url+'/auth/v1/token?grant_type=password',{method:'POST',headers:{apikey:config.key,'Content-Type':'application/json'},body:JSON.stringify({email:q('#teacher-email').value.trim(),password:q('#teacher-password').value}),signal:AbortSignal.timeout(20000)});const data=await r.json();if(!r.ok)throw Error('이메일과 비밀번호를 확인해 주세요.');teacherAccess=data.access_token;teacherEmail=q('#teacher-email').value.trim();saveSession(teacherAccess,data.expires_in);q('#teacher-password').value='';q('#login-status').textContent='';go('menu')}catch(err){q('#login-status').textContent=err.message}finally{q('#teacher-signin').disabled=false}};
 q('#teacher-signout').onclick=()=>{signOut();go('hub')};
-async function loadMyRooms(){q('#teacher-hello').textContent=(teacherEmail||'선생님')+' 선생님, 무엇을 할까요?';const box=q('#my-rooms-panel'),ul=q('#my-rooms');try{const r=await rpc('ip_my_rooms',{},true);ul.replaceChildren();r.forEach(room=>{const li=E('li');li.append(E('b',room.code,'room-code'),E('span',room.title));li.append(B('제출물 확인',()=>{q('#teacher-room-code').value=room.code;P.putLocal('imagination-teacher-room',room.code);q('#teacher-key').value='';go('review');q('#teacher-key').focus()}));ul.append(li)});box.hidden=!r.length}catch{box.hidden=true}}
+let myRooms=[];
+async function loadMyRooms(){q('#teacher-hello').textContent=(teacherEmail||'선생님')+' 선생님, 무엇을 할까요?';try{myRooms=await rpc('ip_my_rooms',{},true)}catch{myRooms=[]}chip()}
+function chip(){const b=q('#teacher-chip');b.textContent=teacherAccess?'🧑‍🏫 '+(teacherEmail||'선생님').split('@')[0]+' 선생님 · 학급 관리':'🧑‍🏫 선생님 로그인'}
+q('#teacher-chip').onclick=()=>go(teacherAccess?'manage':'teacher');
+async function renderManage(reload){const box=q('#manage-list'),st=q('#manage-status');if(reload){st.textContent='학급을 불러오는 중이에요…';await loadMyRooms();st.textContent=''}box.replaceChildren();if(!myRooms.length){box.append(E('p','아직 만든 학급이 없어요. 선생님 메뉴에서 ‘새 온라인 학급 만들기’를 눌러요.','empty'));return}
+ myRooms.forEach(r=>{const card=E('article',undefined,'manage-card');const top=E('div',undefined,'manage-top');top.append(E('span',r.code,'room-code big'),E('b',r.title,'manage-title'));const stat=E('p',`친구 ${r.students||0}명 · 제출 ${r.works||0}개 · 전시 ${r.shown||0}개`,'manage-stat');const act=E('div',undefined,'choices');const extra=E('div',undefined,'manage-extra');
+  act.append(B('📬 제출물 보기',()=>{q('#teacher-room-code').value=r.code;P.putLocal('imagination-teacher-room',r.code);q('#teacher-key').value='';go('review');loadCloud()},''),B('📱 QR 보기',()=>{extra.replaceChildren();links(extra,r)}),B('✏️ 이름 바꾸기',()=>{extra.replaceChildren();const i=E('input');i.maxLength=30;i.value=r.title;i.setAttribute('aria-label','새 학급 이름');extra.append(i,B('저장',async()=>{try{await rpc('ip_room_update',{p_code:r.code,p_title:i.value.trim(),p_password:null},true);st.textContent='학급 이름을 바꿨어요.';renderManage(true)}catch(e){st.textContent=e.message}},''))}),B('🔑 비밀번호 바꾸기',()=>{extra.replaceChildren();const a=E('input'),b2=E('input');[a,b2].forEach((x,k)=>{x.type='password';x.maxLength=30;x.placeholder=k?'한 번 더':'새 학급 비밀번호 (6~30자)';x.autocomplete='new-password'});extra.append(a,b2,B('저장',async()=>{if(a.value.length<6){st.textContent='학급 비밀번호는 6~30자로 정해 주세요.';return}if(a.value!==b2.value){st.textContent='두 비밀번호가 서로 달라요.';return}try{await rpc('ip_room_update',{p_code:r.code,p_title:null,p_password:a.value},true);st.textContent='학급 비밀번호를 바꿨어요.';extra.replaceChildren()}catch(e){st.textContent=e.message}},''))}),B('🗑️ 학급 지우기',async()=>{const ok=prompt(`‘${r.title}’ 학급과 제출된 작품 ${r.works||0}개가 모두 지워지고 되돌릴 수 없어요.\n지우려면 반 코드 ${r.code}를 입력해 주세요.`);if(ok===null)return;if(ok.trim()!==r.code){st.textContent='반 코드가 달라서 지우지 않았어요.';return}try{await rpc('ip_room_delete',{p_code:r.code},true);st.textContent='학급을 지웠어요.';renderManage(true)}catch(e){st.textContent=e.message}},'quiet'));
+  card.append(top,stat,act,extra);box.append(card)})}
+q('#claim-room').onclick=async()=>{const c=q('#claim-code').value.trim(),k=q('#claim-key').value;if(!/^\d{6}$/.test(c)){q('#manage-status').textContent='숫자 6개 반 코드를 넣어 주세요.';return}try{await rpc('ip_room_claim',{p_code:c,p_key:k},true);q('#claim-key').value='';q('#manage-status').textContent='내 학급으로 가져왔어요.';renderManage(true)}catch(e){q('#manage-status').textContent=e.message}};
 
 // ---- 학급 만들기 ----
 function links(box,info){box.replaceChildren(P.qrBlock(P.SITE+'?class='+encodeURIComponent(info.code)+'#classroom','학생 입장 QR'),P.qrBlock(P.SITE+'?gallery='+encodeURIComponent(info.gallery)+'#classroom','학급 전시 QR'))}
@@ -144,7 +162,7 @@ let collected=P.readLocal('imagination-collected',[]),cloud=[];if(!Array.isArray
 function allWorks(){const map=new Map(collected.map(w=>[w.id,w]));cloud.forEach(w=>map.set(w.id,w));return [...map.values()]}
 const tcode=()=>q('#teacher-room-code').value.trim(),tkey=()=>q('#teacher-key').value;
 function renderTeacher(){const all=allWorks(),people=new Map();all.forEach(w=>{const key=w.student.number+' '+w.student.nickname;if(!people.has(key))people.set(key,{});people.get(key)[w.topic]=(people.get(key)[w.topic]||0)+1});const tbody=q('#progress-body');tbody.replaceChildren();[...people].sort((a,b)=>parseInt(a[0])-parseInt(b[0])).forEach(([name,topics])=>{const tr=E('tr');tr.append(E('td',name));Object.keys(P.TOPICS).forEach(k=>tr.append(E('td',topics[k]?`${topics[k]}개`:'–')));tbody.append(tr)});const gallery=q('#teacher-gallery');gallery.replaceChildren();all.filter(w=>q('#teacher-filter').value==='all'||w.topic===q('#teacher-filter').value).forEach(w=>{const card=P.card(w,false);window.attachMotion&&window.attachMotion(card,w);card.append(B('작품 파일 받기',()=>P.saveJSON({format:'imagination-work',works:[w]},`student-${w.student.number}-${w.topic}.json`)));if(w.cloud){if(w.published)card.classList.add('is-published');const feedback=E('input');feedback.maxLength=120;feedback.placeholder='학생에게 전할 한마디';feedback.value=w.feedback||'';feedback.setAttribute('aria-label','선생님 한마디');const review=async publish=>{try{await rpc('ip_review',{p_code:tcode(),p_key:tkey(),p_id:w.id,p_feedback:feedback.value,p_publish:publish});await loadCloud()}catch(e){q('#teacher-status').textContent=e.message}};card.append(feedback,B(w.published?'전시 내리기':'전시하기',()=>review(!w.published),w.published?'secondary':''),B('한마디 저장',()=>review(w.published)),B('온라인 작품 삭제',async()=>{if(!confirm('이 제출물을 삭제할까요? 전시관에서도 사라지고 되돌릴 수 없어요.'))return;try{await rpc('ip_delete_work',{p_code:tcode(),p_key:tkey(),p_id:w.id});await loadCloud()}catch(e){q('#teacher-status').textContent=e.message}},'quiet'));if(w.published&&w.share)card.append(P.qrBlock(P.SITE+'?work='+encodeURIComponent(w.share)+'#classroom','이 작품 공유 QR'))}gallery.append(card)});if(!all.length)gallery.append(E('p','반 코드와 학급 비밀번호를 넣고 ‘제출물 확인’을 눌러 주세요.','empty'))}
-async function loadCloud(){if(!/^\d{6}$/.test(tcode())){q('#teacher-status').textContent='숫자 6개 반 코드를 넣어 주세요.';return}if(!tkey()){q('#teacher-status').textContent='학급 비밀번호를 넣어 주세요.';return}q('#teacher-status').textContent='제출물을 불러오는 중이에요…';try{const r=await rpc('ip_teacher_read',{p_code:tcode(),p_key:tkey()});cloud=r.works.filter(P.validWork).map(w=>({...w,cloud:true}));P.putLocal('imagination-teacher-room',tcode());links(q('#review-links'),r);renderTeacher();q('#teacher-status').textContent=`${r.title} · 제출물 ${cloud.length}개`}catch(e){cloud=[];renderTeacher();q('#teacher-status').textContent=e.message}}
+async function loadCloud(){if(!/^\d{6}$/.test(tcode())){q('#teacher-status').textContent='숫자 6개 반 코드를 넣어 주세요.';return}if(!tkey()&&!myRooms.some(r=>r.code===tcode())){q('#teacher-status').textContent='학급 비밀번호를 넣어 주세요. (내가 만든 학급은 비밀번호 없이 열려요)';return}q('#teacher-status').textContent='제출물을 불러오는 중이에요…';try{const r=await rpc('ip_teacher_read',{p_code:tcode(),p_key:tkey()});cloud=r.works.filter(P.validWork).map(w=>({...w,cloud:true}));P.putLocal('imagination-teacher-room',tcode());links(q('#review-links'),r);renderTeacher();q('#teacher-status').textContent=`${r.title} · 제출물 ${cloud.length}개`}catch(e){cloud=[];renderTeacher();q('#teacher-status').textContent=e.message}}
 q('#teacher-load').onclick=loadCloud;q('#teacher-key').onkeydown=e=>{if(e.key==='Enter')loadCloud()};
 q('#teacher-filter').onchange=renderTeacher;
 q('#teacher-import').onchange=async e=>{try{const list=await P.parseWorkFiles(e.target.files);for(const w of list){const i=collected.findIndex(x=>x.id===w.id);if(i>=0)collected[i]=w;else collected.push(w)}const ok=P.putLocal('imagination-collected',collected);q('#teacher-status').textContent=`${list.length}개 작품을 모았어요.`+(ok?'':' 기기 저장 공간이 부족하니 모은 작품 파일을 내려받아 주세요.');renderTeacher()}catch(err){q('#teacher-status').textContent=err.message}e.target.value=''};
@@ -152,7 +170,7 @@ q('#teacher-export').onclick=()=>{if(allWorks().length)P.saveJSON({format:'imagi
 q('#teacher-clear').onclick=()=>{if(confirm('이 기기에 모은 작품을 비울까요? 원본 파일과 온라인 제출물은 남아요.')){collected=[];P.putLocal('imagination-collected',[]);renderTeacher()}};
 
 if(!online){section.querySelectorAll('.door-student,.door-gallery').forEach(d=>d.disabled=true)}
-renderTeacher();
+renderTeacher();chip();if(teacherAccess)loadMyRooms();
 go(params.has('work')||params.has('gallery')?'gallery':(params.get('class')?'student':'hub'),true);
 window.addEventListener('hashchange',()=>{if(location.hash==='#classroom'&&section.dataset.view==='student')myStatus()});
 });
