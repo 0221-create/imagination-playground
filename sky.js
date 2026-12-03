@@ -1,7 +1,11 @@
 'use strict';
 // 상단 그림: 하늘 아래 상상 놀이터에서 친구들이 놀아요 (그네 · 시소 · 미끄럼틀 · 연날리기 · 관찰 · 비눗방울)
 (()=>{
-const header=document.querySelector('header');if(!header)return;
+const header=document.querySelector('header');
+// 납작한 색을 말랑한 입체 색으로: 색마다 왼쪽 위가 밝고 오른쪽 아래가 어두운 그라데이션을 만들어 바꿔요
+function clay(svgText,prefix){const mix=(h,t,a)=>{const n=parseInt(h,16),r=n>>16,g=n>>8&255,b=n&255,m=t?255:0;return '#'+[r,g,b].map(v=>Math.round(v+(m-v)*a).toString(16).padStart(2,'0')).join('')};const used=new Set();const out=svgText.replace(/fill="#([0-9a-fA-F]{6})"/g,(m,h)=>{h=h.toLowerCase();if(h==='1f2d5c'||h==='ffffff')return m;used.add(h);return `fill="url(#${prefix}${h})"`});const defs=[...used].map(h=>`<radialGradient id="${prefix}${h}" cx=".32" cy=".28" r=".85"><stop offset="0" stop-color="${mix(h,1,.55)}"/><stop offset=".45" stop-color="#${h}"/><stop offset="1" stop-color="${mix(h,0,.28)}"/></radialGradient>`).join('');return out.replace('<defs>','<defs>'+defs)}
+window.claySVG=clay;
+if(!header)return;
 const INK='#1f2d5c',SK=['#ffd9b8','#f5c49c','#e8b08a','#d49a72'];
 // 어린이 그리기: 발 가운데가 (0,0), 키 약 150
 function kid({skin=SK[0],hair='#3b2a20',style='bob',shirt='#ff5470',pants='#3b9cff',pose='wave',sit=false,face=1}={}){
@@ -19,7 +23,8 @@ function kid({skin=SK[0],hair='#3b2a20',style='bob',shirt='#ff5470',pants='#3b9c
  const head=`<circle cx="-30" cy="${hy+4}" r="8" fill="${skin}" ${o}/><circle cx="30" cy="${hy+4}" r="8" fill="${skin}" ${o}/><circle cx="0" cy="${hy}" r="30" fill="${skin}" ${o}/>`;
  const hairFront={bob:`<path d="M-30 ${hy-4}q6-28 30-28t30 28q-16-8-30-4t-30 4z" fill="${hair}" ${o}/>`,pig:`<path d="M-30 ${hy-2}q4-30 30-30t30 30q-14-12-30-10t-30 10z" fill="${hair}" ${o}/>`,curly:`<path d="M-28 ${hy-6}q10-22 28-22t28 22q-14-6-28-6t-28 6z" fill="${hair}" ${o}/>`,short:`<path d="M-30 ${hy-2}q2-32 30-32t30 32q-8-6-16-8l-6 6-6-8q-10 6-32 10z" fill="${hair}" ${o}/>`}[style]||'';
  const f=`<ellipse cx="-11" cy="${hy+2}" rx="4.5" ry="6" fill="${INK}"/><ellipse cx="11" cy="${hy+2}" rx="4.5" ry="6" fill="${INK}"/><circle cx="-9.5" cy="${hy}" r="1.8" fill="#fff"/><circle cx="12.5" cy="${hy}" r="1.8" fill="#fff"/><ellipse cx="-19" cy="${hy+12}" rx="6" ry="3.5" fill="#ff8fa8" opacity=".85"/><ellipse cx="19" cy="${hy+12}" rx="6" ry="3.5" fill="#ff8fa8" opacity=".85"/>${face?`<path d="M-9 ${hy+12}q9 10 18 0" fill="#fff" stroke="${INK}" stroke-width="3.5" stroke-linecap="round"/>`:`<ellipse cx="0" cy="${hy+15}" rx="6" ry="7" fill="#d64560" stroke="${INK}" stroke-width="3"/>`}`;
- return `<g class="kid">${hairBack}${legs}${arm(-1,arms[0])}${body}${arm(1,arms[1])}${head}${hairFront}${f}</g>`;
+ const shade=sit?'':`<ellipse cx="0" cy="2" rx="34" ry="8" fill="${INK}" opacity=".16"/>`;const shine=`<ellipse cx="-11" cy="${hy-14}" rx="10" ry="6" fill="#fff" opacity=".45" transform="rotate(-25 -11 ${hy-14})"/>`;
+ return `<g class="kid">${shade}${hairBack}${legs}${arm(-1,arms[0])}${body}${arm(1,arms[1])}${head}${hairFront}${shine}${f}</g>`;
 }
 const T=(x,y,s=1,inner='',cls='')=>`<g ${cls?`class="${cls}"`:''} transform="translate(${x} ${y}) scale(${s})">${inner}</g>`;
 const cloud=`<path d="M20 60c-18 0-20-28 0-30 2-22 34-28 44-10 10-18 46-14 46 10 22-2 26 30 4 30z" fill="#fff"/><path d="M28 56c-8 0-10-10-2-12" fill="none" stroke="#dcefff" stroke-width="6" stroke-linecap="round"/>`;
@@ -32,6 +37,7 @@ const svg=`<svg viewBox="0 0 1600 700" preserveAspectRatio="xMidYMax slice" xmln
  <radialGradient id="sn" cx=".38" cy=".35"><stop offset="0" stop-color="#fff9c4"/><stop offset=".6" stop-color="#ffd43b"/><stop offset="1" stop-color="#ffab00"/></radialGradient>
  <linearGradient id="h1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b9f28f"/><stop offset="1" stop-color="#7ad86a"/></linearGradient>
  <linearGradient id="h2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8ce46e"/><stop offset="1" stop-color="#46bf57"/></linearGradient>
+ <linearGradient id="haze" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity=".22"/></linearGradient>
  <linearGradient id="sl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe066"/><stop offset="1" stop-color="#ffad1f"/></linearGradient>
 </defs>
 <rect width="1600" height="700" fill="url(#sk)"/>
@@ -40,12 +46,14 @@ ${T(1470,110,1,`<g class="rays" fill="#ffe066" opacity=".8">${Array.from({length
 <g class="drift d1">${T(60,40,1.3,cloud)}</g><g class="drift d2">${T(820,20,1.05,cloud)}</g><g class="drift d3">${T(1180,230,.8,cloud)}</g><g class="drift d4">${T(380,250,.7,cloud)}</g>
 <g class="balloon">${T(1210,150,1,`<path d="M0 0c-50 0-70 38-64 70 7 30 40 50 52 66h24c12-16 45-36 52-66C70 38 50 0 0 0z" fill="#ff7aa8" stroke="${INK}" stroke-width="5"/><path d="M0 0c-22 12-28 80-12 136M0 0c22 12 28 80 12 136" fill="none" stroke="#ffd43b" stroke-width="12"/><path d="M-12 136l-9 28M12 136l9 28" stroke="${INK}" stroke-width="3.5"/>`+T(0,182,.42,kid({skin:SK[1],hair:'#2b1d14',style:'short',shirt:'#3ccf6e',pose:'wave'}))+`<rect x="-26" y="162" width="52" height="32" rx="7" fill="#c97a3d" stroke="${INK}" stroke-width="4"/>`)}</g>
 <g class="plane"><path d="M0 0l64 20-64 20 13-20z" fill="#fff" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/><path d="M13 20h51" stroke="${INK}" stroke-width="3"/><path d="M-12 22c-44 12-66-22-120-6" fill="none" stroke="#fff" stroke-width="5" stroke-dasharray="9 11" stroke-linecap="round"/></g>
-${T(1080,440,1,`<path d="M-60 120 0 0 60 120" fill="none" stroke="${INK}" stroke-width="8" stroke-linecap="round"/><g class="wheel"><circle r="104" fill="none" stroke="${INK}" stroke-width="7"/><circle r="104" fill="none" stroke="#fff" stroke-width="2.5" stroke-dasharray="7 12"/>${Array.from({length:8},(_,i)=>{const a=i*Math.PI/4,x=(Math.cos(a)*104).toFixed(1),y=(Math.sin(a)*104).toFixed(1),c=['#ff5470','#ffd43b','#3ccf6e','#3b9cff','#8a63ff','#ff9f1c','#ff7aa8','#22b07a'][i];return `<path d="M0 0L${x} ${y}" stroke="${INK}" stroke-width="3.5"/><g transform="translate(${x} ${y})"><g class="cab"><path d="M0-4v6" stroke="${INK}" stroke-width="3"/><rect x="-17" y="2" width="34" height="26" rx="8" fill="${c}" stroke="${INK}" stroke-width="3.5"/><rect x="-11" y="7" width="22" height="9" rx="3" fill="#dff4ff"/></g></g>`}).join('')}<circle r="13" fill="#ffd43b" stroke="${INK}" stroke-width="4"/></g>`)}
+<g opacity=".92">${T(1080,440,1,`<path d="M-60 120 0 0 60 120" fill="none" stroke="${INK}" stroke-width="8" stroke-linecap="round"/><g class="wheel"><circle r="104" fill="none" stroke="${INK}" stroke-width="7"/><circle r="104" fill="none" stroke="#fff" stroke-width="2.5" stroke-dasharray="7 12"/>${Array.from({length:8},(_,i)=>{const a=i*Math.PI/4,x=(Math.cos(a)*104).toFixed(1),y=(Math.sin(a)*104).toFixed(1),c=['#ff5470','#ffd43b','#3ccf6e','#3b9cff','#8a63ff','#ff9f1c','#ff7aa8','#22b07a'][i];return `<path d="M0 0L${x} ${y}" stroke="${INK}" stroke-width="3.5"/><g transform="translate(${x} ${y})"><g class="cab"><path d="M0-4v6" stroke="${INK}" stroke-width="3"/><rect x="-17" y="2" width="34" height="26" rx="8" fill="${c}" stroke="${INK}" stroke-width="3.5"/><rect x="-11" y="7" width="22" height="9" rx="3" fill="#dff4ff"/></g></g>`}).join('')}<circle r="13" fill="#ffd43b" stroke="${INK}" stroke-width="4"/></g>`)}</g><rect y="300" width="1600" height="240" fill="url(#haze)"/>
 <path d="M0 520C180 470 380 480 600 510S1000 560 1200 510 1480 460 1600 490V700H0z" fill="url(#h1)" stroke="${INK}" stroke-width="4" stroke-opacity=".25"/>
 ${T(40,540,1,`<g stroke="${INK}" stroke-width="5" stroke-linejoin="round"><rect x="0" y="40" width="70" height="80" rx="8" fill="#3b9cff"/><path d="M-8 44 35 0 78 44z" fill="#ff5470"/><rect x="70" y="10" width="60" height="110" rx="8" fill="#ffd43b"/><circle cx="100" cy="-6" r="28" fill="#3ccf6e"/><rect x="130" y="60" width="70" height="60" rx="8" fill="#8a63ff"/><path d="M130 62l35-36 35 36z" fill="#ff9f1c"/><rect x="86" y="74" width="28" height="46" rx="14" fill="#fff"/><path d="M35 0V-30" fill="none"/><path d="M35-30l26 9-26 9z" fill="#ff7aa8"/><circle cx="35" cy="78" r="12" fill="#fff"/></g>`)}
 ${T(290,520,1,tree('#2fb36b'))}${T(1560,500,.9,tree('#22a35f'))}
+<g fill="#1f2d5c" opacity=".14"><ellipse cx="150" cy="662" rx="130" ry="14"/><ellipse cx="290" cy="522" rx="50" ry="9"/><ellipse cx="1560" cy="502" rx="46" ry="8"/></g>
 <path d="M0 590C260 560 520 572 800 590S1340 610 1600 576V700H0z" fill="url(#h2)" stroke="${INK}" stroke-width="4" stroke-opacity=".3"/>
 <path d="M-20 690C240 640 520 650 800 660S1320 690 1640 640" fill="none" stroke="#f4dca0" stroke-width="34" stroke-linecap="round" opacity=".9"/>
+<g fill="#1f2d5c" opacity=".16"><ellipse cx="570" cy="694" rx="120" ry="12"/><ellipse cx="860" cy="664" rx="170" ry="12"/><ellipse cx="1340" cy="694" rx="150" ry="12"/></g>
 <g class="kite">${T(400,150,1,`<path d="M0-40 30 0 0 46-30 0z" fill="#ff9f1c" stroke="${INK}" stroke-width="4.5" stroke-linejoin="round"/><path d="M0-40V46M-30 0h60" stroke="${INK}" stroke-width="3"/><path d="M0 46c12 22-16 38 0 58s-14 34 4 52" fill="none" stroke="${INK}" stroke-width="3"/><path d="M-7 70l14 5-14 5zM-7 108l14 5-14 5z" fill="#3b9cff" stroke="${INK}" stroke-width="2"/>`)}</g>
 <path d="M400 196Q360 420 244 540" fill="none" stroke="${INK}" stroke-width="2.5"/>
 ${T(200,660,.95,kid({skin:SK[0],hair:'#2b1d14',style:'pig',shirt:'#ff5470',pants:'#8a63ff',pose:'hold'}))}
@@ -67,7 +75,7 @@ ${[[130,690,'#ff7aa8'],[160,676,'#ffd43b'],[640,684,'#8a63ff'],[1120,684,'#ff547
 <g class="float f3" fill="#3b9cff" stroke="${INK}" stroke-width="4"><circle cx="560" cy="380" r="16"/></g>
 <g class="twinkle" fill="#fff">${[[520,90,1],[760,60,.8],[1350,300,.7],[220,330,.7],[960,150,.9],[1580,260,.7]].map(([x,y,s])=>`<path transform="translate(${x} ${y}) scale(${s})" d="M0-16 5-5 16 0 5 5 0 16-5 5-16 0-5-5z"/>`).join('')}</g>
 </svg>`;
-const art=document.createElement('div');art.className='sky-art';art.setAttribute('aria-hidden','true');art.innerHTML=svg;header.prepend(art);
+const art=document.createElement('div');art.className='sky-art';art.setAttribute('aria-hidden','true');art.innerHTML=clay(svg,'c');header.prepend(art);
 const hello=document.createElement('p');hello.className='home-hello';hello.innerHTML='오늘은 <b>어디로</b> 놀러 갈까요?';header.querySelector('.topic-tabs')?.before(hello);
 const brand=header.querySelector('.brand');
 if(brand&&!brand.querySelector('.logo-word')){const icon=brand.querySelector('.brand-icon');const text=brand.textContent.replace(icon?icon.textContent:'','').trim();const cols=['#ff5470','#ff9f1c','#ffd43b','#3ccf6e','#3b9cff','#8a63ff','#ff7aa8'];const word=document.createElement('span');word.className='logo-word';let k=0;[...text].forEach(ch=>{const s=document.createElement('span');s.textContent=ch;if(ch.trim()){s.style.setProperty('--lc',cols[k%cols.length]);s.style.setProperty('--ld',(k*0.09)+'s');k++}else s.className='sp';word.append(s)});brand.replaceChildren(...(icon?[icon]:[]),word);brand.setAttribute('aria-label','두근두근 상상 놀이터 처음 화면')}

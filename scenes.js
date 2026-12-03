@@ -63,7 +63,7 @@ Object.entries(SCENES).forEach(([id,s])=>{
  t.classList.add('scene');
  const art=document.createElementNS('http://www.w3.org/2000/svg','svg');
  art.setAttribute('viewBox','0 0 1200 300');art.setAttribute('preserveAspectRatio','xMaxYMid slice');art.setAttribute('aria-hidden','true');art.classList.add('scene-art');
- art.innerHTML=s.svg;t.prepend(art);
+ art.innerHTML=window.claySVG?window.claySVG('<defs></defs>'+s.svg,'k'+id[0]):s.svg;t.prepend(art);
  const sign=document.createElement('span');sign.className='place-sign';sign.textContent='📍 '+s.place;t.querySelector('.kicker')?.before(sign);
 });
 // 타자로 쓰는 칸 줄이기 (값은 비워 둠). 관찰 탐정은 말풍선 한마디만 남겨요.
