@@ -1,0 +1,88 @@
+-- Run only in the selected project after inspecting existing tables.
+-- No student data in the public GitHub repository. No service-role key in the client.
+create schema if not exists imagination;
+revoke all on schema imagination from public, anon, authenticated;
+create table imagination.rooms (
+ code text primary key, title text not null, key_hash bytea not null,
+ gallery text unique not null, created_at timestamptz not null default now()
+);
+create table imagination.works (
+ room text not null references imagination.rooms(code) on delete cascade,
+ id text not null, token_hash bytea not null, work jsonb not null,
+ feedback text not null default '', published boolean not null default false,
+ share text unique not null, updated_at timestamptz not null default now(),
+ primary key(room,id)
+);
+alter table imagination.rooms enable row level security;
+alter table imagination.works enable row level security;
+revoke all on all tables in schema imagination from public,anon,authenticated;
+
+-- The provisioned teacher creates rooms with an authenticated Supabase account.
+create function public.ip_create_room(p_title text) returns jsonb language plpgsql security definer set search_path='' as $$
+declare c text:=replace(gen_random_uuid()::text,'-',''); k text:=replace(gen_random_uuid()::text,'-','')||replace(gen_random_uuid()::text,'-',''); g text:=replace(gen_random_uuid()::text,'-','');
+begin
+ if auth.uid() is null then raise exception '교사 로그인이 필요합니다.'; end if;
+ if length(p_title)>30 or length(trim(p_title))=0 then raise exception '학급 이름을 확인해 주세요.'; end if;
+ insert into imagination.rooms(code,title,key_hash,gallery) values(c,p_title,sha256(convert_to(k,'UTF8')),g);
+ return jsonb_build_object('code',c,'key',k,'gallery',g);
+end $$;
+
+create function public.ip_submit(p_code text,p_token text,p_work jsonb) returns jsonb language plpgsql security definer set search_path='' as $$
+declare old imagination.works; clean jsonb; rid text;
+begin
+ if length(p_token)<32 or length(p_token)>200 then raise exception '제출 열쇠를 확인해 주세요.'; end if;
+ if p_work is null or octet_length(p_work::text)>2800000 then raise exception '작품 파일이 너무 큽니다.'; end if;
+ if coalesce(p_work->>'version','')<>'1' or coalesce(p_work->>'topic','') not in ('shapes','toys','observe','animal')
+ or coalesce(p_work->>'id','')!~'^[a-zA-Z0-9-]{1,100}$'
+ or coalesce(p_work#>>'{student,number}','')!~'^[0-9]{1,2}$'
+ or length(coalesce(p_work#>>'{student,nickname}','')) not between 1 and 12
+ or length(coalesce(p_work->>'title','')) not between 1 and 80
+ or coalesce(p_work->>'preview','')!~'^data:image/png;base64,[A-Za-z0-9+/=]+$'
+ or length(p_work->>'preview')>800000
+ or jsonb_typeof(p_work->'data') is distinct from 'object' then raise exception '올바른 작품 파일이 아닙니다.'; end if;
+ -- Lock the room so limits and updates cannot race.
+ perform 1 from imagination.rooms where code=p_code for update;
+ if not found then raise exception '반 코드를 확인해 주세요.'; end if;
+ rid:=p_work->>'id';select * into old from imagination.works where room=p_code and id=rid;
+ if found and old.token_hash<>sha256(convert_to(p_token,'UTF8')) then raise exception '이 작품을 수정할 권한이 없습니다.'; end if;
+ if old.id is null and (select count(*) from imagination.works where room=p_code)>=400 then raise exception '학급 작품함이 가득 찼습니다.'; end if;
+ clean:=jsonb_build_object('version',1,'id',rid,'topic',p_work->>'topic','student',jsonb_build_object('number',p_work#>>'{student,number}','nickname',p_work#>>'{student,nickname}'),'title',p_work->>'title','data',p_work->'data','preview',p_work->>'preview','updated',now());
+ insert into imagination.works(room,id,token_hash,work,share) values(p_code,rid,sha256(convert_to(p_token,'UTF8')),clean,replace(gen_random_uuid()::text,'-',''))
+ on conflict(room,id) do update set work=excluded.work,published=false,feedback='',updated_at=now();
+ return jsonb_build_object('submitted',true);
+end $$;
+
+create function public.ip_teacher_read(p_code text,p_key text) returns jsonb language plpgsql security definer set search_path='' as $$
+declare r imagination.rooms; result jsonb;
+begin
+ select * into r from imagination.rooms where code=p_code and key_hash=sha256(convert_to(p_key,'UTF8'));
+ if not found then raise exception '반 코드 또는 교사용 열쇠를 확인해 주세요.'; end if;
+ select coalesce(jsonb_agg(work||jsonb_build_object('feedback',feedback,'published',published,'share',share) order by updated_at desc),'[]'::jsonb) into result from imagination.works where room=p_code;
+ return jsonb_build_object('code',r.code,'gallery',r.gallery,'title',r.title,'works',result);
+end $$;
+
+create function public.ip_review(p_code text,p_key text,p_id text,p_feedback text,p_publish boolean) returns jsonb language plpgsql security definer set search_path='' as $$
+begin
+ if not exists(select 1 from imagination.rooms where code=p_code and key_hash=sha256(convert_to(p_key,'UTF8'))) then raise exception '교사용 열쇠를 확인해 주세요.'; end if;
+ if length(p_feedback)>120 then raise exception '피드백은 120자 이내로 적어 주세요.'; end if;
+ update imagination.works set feedback=p_feedback,published=p_publish where room=p_code and id=p_id;
+ if not found then raise exception '작품이 없습니다.'; end if;
+ return jsonb_build_object('saved',true);
+end $$;
+
+create function public.ip_delete_work(p_code text,p_key text,p_id text) returns jsonb language plpgsql security definer set search_path='' as $$
+begin
+ if not exists(select 1 from imagination.rooms where code=p_code and key_hash=sha256(convert_to(p_key,'UTF8'))) then raise exception '교사용 열쇠를 확인해 주세요.'; end if;
+ delete from imagination.works where room=p_code and id=p_id;
+ return jsonb_build_object('deleted',true);
+end $$;
+
+create function public.ip_exhibit(p_token text,p_single boolean) returns jsonb language sql security definer set search_path='' as $$
+ select coalesce(jsonb_agg(w.work order by w.updated_at desc),'[]'::jsonb)
+ from imagination.works w join imagination.rooms r on r.code=w.room
+ where w.published and ((p_single and w.share=p_token) or (not p_single and r.gallery=p_token));
+$$;
+revoke all on function public.ip_create_room(text) from public,anon;
+grant execute on function public.ip_create_room(text) to authenticated;
+revoke all on function public.ip_submit(text,text,jsonb),public.ip_teacher_read(text,text),public.ip_review(text,text,text,text,boolean),public.ip_delete_work(text,text,text),public.ip_exhibit(text,boolean) from public;
+grant execute on function public.ip_submit(text,text,jsonb),public.ip_teacher_read(text,text),public.ip_review(text,text,text,text,boolean),public.ip_delete_work(text,text,text),public.ip_exhibit(text,boolean) to anon,authenticated;
