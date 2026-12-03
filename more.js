@@ -52,3 +52,4 @@ if(sel){const have=[...sel.options].map(o=>o.value);HAB.forEach(([n])=>{if(!have
  sel.addEventListener('change',sync);
  const orig=window.renderAnimal;if(typeof orig==='function')window.renderAnimal=function(){const r=orig.apply(this,arguments);sync();return r}}
 })();
+try{renderAnimal()}catch{}

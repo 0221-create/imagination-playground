@@ -427,3 +427,25 @@ header nav:not(.topic-tabs){flex-wrap:wrap;row-gap:6px}
 #stage-songs .count{font-size:12px;color:var(--ink-soft)}
 #stage-songs button:disabled{opacity:.5}
 @media(max-width:1100px) and (min-width:851px){.room-doors{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* 동물 연구소: 만화 친구로만 시작 */
+#part-controls [data-part=friend][data-value=none]{display:none}
+.view-toggle[hidden]{display:none!important}
+
+/* ════ 전시관 · 동물 연구소 코너 ════ */
+.zoo-corner,.gallery-head{grid-column:1/-1}
+.zoo-corner h3{font-size:24px;margin:6px 0 14px}
+.zoo-habitat{position:relative;margin:0 0 22px;min-height:300px;border-radius:28px;background-size:cover;background-position:center 70%;border:5px solid #fff;box-shadow:0 8px 0 #1f2d5c22,0 22px 34px -14px #1f2d5c77;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end}
+.zoo-tag{position:absolute;left:16px;top:14px;margin:0;font-family:var(--font-fun);font-size:20px;background:#fffdf5;color:var(--ink);border:3px solid var(--ink);border-radius:999px;padding:4px 16px;box-shadow:0 4px 0 var(--ink)}
+.zoo-row{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 10px;padding:70px 14px 10px}
+.zoo-animal{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;width:220px;animation:zooBob 2.6s ease-in-out infinite;animation-delay:var(--d)}
+.zoo-animal canvas{width:220px;height:auto;filter:drop-shadow(0 8px 6px #1f2d5c55)}
+.zoo-animal:focus-visible{outline:4px solid #ffd34d;border-radius:16px}
+.zoo-animal:hover canvas{transform:scale(1.08)}
+.zoo-name{margin-top:-6px;font-family:var(--font-fun);font-size:14px;background:#ffffffe6;color:var(--ink);border-radius:999px;padding:3px 12px;box-shadow:0 3px 0 #1f2d5c33;text-align:center;max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@keyframes zooBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@media(max-width:850px){.zoo-animal,.zoo-animal canvas{width:130px}.zoo-habitat{min-height:240px}}
+@media(prefers-reduced-motion:reduce){.zoo-animal{animation:none}}
+.zoo-dialog{border:5px solid #fff;border-radius:28px;padding:22px;max-width:min(640px,92vw);box-shadow:0 10px 0 #1f2d5c33,0 30px 50px -10px #1f2d5c88}
+.zoo-dialog::backdrop{background:#1f2d5c88}
+.zoo-dialog img{width:100%;border-radius:18px}
+.zoo-dialog h3{font-size:26px;margin:12px 0 4px}

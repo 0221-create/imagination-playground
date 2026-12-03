@@ -128,8 +128,7 @@ new IntersectionObserver(es=>{visible=es.some(e=>e.isIntersecting)}).observe(cv)
 // 보기 바꾸기
 function view(v){wrap.querySelectorAll('[data-v]').forEach(b=>{const on=b.dataset.v===v;b.setAttribute('aria-pressed',String(on));b.classList.toggle('secondary',!on)});wrap.querySelector('.stage3d').hidden=v!=='3d';wrap.querySelector('.moves3d').hidden=v!=='3d';flat.hidden=v==='3d';try{localStorage.setItem('imagination-animal-view',v)}catch{}}
 wrap.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>view(b.dataset.v));
-let saved='3d';try{saved=localStorage.getItem('imagination-animal-view')||'3d'}catch{}
-view(saved);
+view('3d');wrap.querySelector('.view-toggle').hidden=true;
 document.body.classList.add('has-3d');
 animate();
 }
