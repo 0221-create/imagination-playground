@@ -66,6 +66,6 @@ Object.entries(SCENES).forEach(([id,s])=>{
  art.innerHTML=s.svg;t.prepend(art);
  const sign=document.createElement('span');sign.className='place-sign';sign.textContent='📍 '+s.place;t.querySelector('.kicker')?.before(sign);
 });
-// 타자로 쓰는 두 번째 질문 숨기기 (값은 비워 둠)
-['shape-story','dance-story','cartoon-bubble','story'].forEach(id=>{const i=document.getElementById(id);if(!i)return;i.value='';const l=i.closest('label');if(l)l.hidden=true;else i.hidden=true});
+// 타자로 쓰는 칸 줄이기 (값은 비워 둠). 관찰 탐정은 말풍선 한마디만 남겨요.
+['shape-story','dance-story','observation-note','art-name','story'].forEach(id=>{const i=document.getElementById(id);if(!i)return;i.value='';const l=i.closest('label');if(l)l.hidden=true;else i.hidden=true});
 })();
