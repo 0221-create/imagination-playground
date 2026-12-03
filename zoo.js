@@ -8,6 +8,7 @@ function show(w){let d=document.getElementById('zoo-dialog');if(!d){d=document.c
 window.renderAnimalCorner=function(host,works,P){
  const box=document.createElement('section');box.className='zoo-corner';
  const h=document.createElement('h3');h.textContent='🦄 동물 연구소 코너 · 사는 곳별로 모였어요';box.append(h);
+ if(!works.length){const e=document.createElement('p');e.className='empty';e.textContent='아직 전시된 상상 동물이 없어요. 동물 연구소에서 만든 동물을 선생님께 보내고, 선생님이 ‘전시하기’를 누르면 사는 곳별로 여기에 모여요.';box.append(e);host.append(box);return}
  const groups=new Map(HAB.map(([n])=>[n,[]]));works.forEach(w=>{const k=groups.has(w.data.habitat)?w.data.habitat:'구름 숲';groups.get(k).push(w)});
  HAB.forEach(([name,ic])=>{const list=groups.get(name);if(!list.length)return;
   const pan=document.createElement('div');pan.className='zoo-habitat';pan.style.backgroundImage=FALL[name];
