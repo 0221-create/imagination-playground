@@ -94,15 +94,39 @@ const rb=new THREE.Group();['#ff5a6e','#ff9f1c','#ffd23f','#4cd36a','#3b9cff','#
 {const sn=ball('#ffd84a',2.2,17,12,-30,1,1,1,{emissive:.9,sheen:false});sn.material=sn.material.clone();sn.material.fog=false;world.add(sn)}
 const clouds=[];for(const [x,y,z,s] of [[-14,8,-20,1.3],[4,11,-28,1.6],[15,7,-18,1],[-26,10,-30,1.5],[26,12,-30,1.4]]){const c=new THREE.Group();[[0,0,0,1],[1,.2,0,.8],[-1,.1,0,.85],[.4,.6,0,.75],[-.5,.5,0,.7]].forEach(([a,b,d,r])=>c.add(ball('#ffffff',r,a,b,d,1,.85,.8)));c.position.set(x,y,z);c.scale.setScalar(s);world.add(c);clouds.push(c)}
 const balloon=new THREE.Group();{balloon.add(ball('#ff7aa8',1.3,0,0,0,1,1.15,1,{gloss:true}));for(let i=0;i<6;i++){const s=ball('#ffd23f',1.31,0,0,0,.18,1.16,1.01,{gloss:true});s.rotation.y=i*Math.PI/6;balloon.add(s)}const bk=new THREE.Mesh(new THREE.CylinderGeometry(.45,.35,.55,14),M('#c98a52'));bk.position.y=-2.1;balloon.add(bk);for(const sd of [-1,1]){const r=new THREE.Mesh(new THREE.CylinderGeometry(.02,.02,.8,6),M('#5a3b22'));r.position.set(sd*.38,-1.55,0);balloon.add(r)}balloon.position.set(-10,7.5,-10);world.add(balloon)}
-// 미끄럼틀, 그네
-{const s=new THREE.Group();const red=M('#ff5470'),yel=M('#ffd23f');for(const sd of [-1,1]){const p=new THREE.Mesh(new THREE.CylinderGeometry(.08,.08,2.6,10),red);p.position.set(sd*.5,1.3,0);p.castShadow=true;s.add(p)}const top=new THREE.Mesh(new THREE.BoxGeometry(1.3,.15,1),red);top.position.y=2.6;s.add(top);const sl=new THREE.Mesh(new THREE.BoxGeometry(1,.12,3.4),yel);sl.position.set(0,1.35,1.6);sl.rotation.x=.75;sl.castShadow=true;s.add(sl);s.position.set(8.5,0,-4);s.rotation.y=-.6;world.add(s)}
-const swing=new THREE.Group();{const b=M('#3b9cff');for(const sd of [-1,1]){for(const fz of [-1,1]){const l=new THREE.Mesh(new THREE.CylinderGeometry(.08,.08,3.2,10),b);l.position.set(sd*1.4,1.5,fz*.45);l.rotation.x=fz*.28;l.castShadow=true;swing.add(l)}}const top=new THREE.Mesh(new THREE.CylinderGeometry(.09,.09,3,10),M('#ffd23f'));top.rotation.z=Math.PI/2;top.position.y=3;swing.add(top);swing.position.set(-8.5,0,-4.5);swing.rotation.y=.5;world.add(swing)}
-const seat=new THREE.Group();{for(const sd of [-1,1]){const r=new THREE.Mesh(new THREE.CylinderGeometry(.02,.02,2,6),M('#5a3b22'));r.position.set(sd*.35,-1,0);seat.add(r)}const st=new THREE.Mesh(new THREE.BoxGeometry(.9,.1,.4),M('#ff5470'));st.position.y=-2;seat.add(st);seat.position.y=3;swing.add(seat)}
 // 꽃
 for(let i=0;i<34;i++){const x=(Math.random()-.5)*36,z=2.5+Math.random()*4;if(Math.abs(x)<1&&z<3)continue;const f=new THREE.Group();const c=['#ff7aa8','#ffd23f','#8a63ff','#3b9cff','#ff5a6e'][i%5];for(let k=0;k<5;k++){const a=k/5*Math.PI*2;f.add(ball(c,.1,Math.cos(a)*.11,.35,Math.sin(a)*.11,1,.5,1,{sheen:false}))}f.add(ball('#ffe14d',.07,0,.38,0,1,1,1,{sheen:false}));const st=new THREE.Mesh(new THREE.CylinderGeometry(.015,.015,.35,5),M('#2fa35a',{sheen:false}));st.position.y=.17;f.add(st);f.position.set(x,0,z-1.5);world.add(f)}
-// 친구들 줄 세우기
-const cast=[['mascot',-6.2],['bear',-4.1],['kidA',-2.3],['cat',-.7],['dino',.9],['kidB',2.5],['bunny',4.1],['penguin',5.8],['chick',7.4],['fox',-8]];
-const actors=cast.map(([k,x],i)=>{const a=k==='kidA'?child({skin:'#ffd9b8',hair:'#2b1d14',shirt:'#ff5470',pants:'#8a63ff',pig:true}):k==='kidB'?child({skin:'#e8b08a',hair:'#1d1d2b',shirt:'#3ccf6e',pants:'#3b9cff'}):critter(k);a.position.set(x,0,.4+(i%2)*.5);a.rotation.y=-x*.03;a.scale.setScalar(k==='mascot'?1.12:.92);a.userData.phase=i*.7;world.add(a);return a});
+// ── 함께 노는 친구들 ──
+const actors=[];const reg=(a,opt={})=>{Object.assign(a.userData,{phase:actors.length*.7},opt);actors.push(a);return a};
+const kidLook=[{skin:'#ffd9b8',hair:'#2b1d14',shirt:'#ff5470',pants:'#8a63ff',pig:true},{skin:'#e8b08a',hair:'#1d1d2b',shirt:'#3ccf6e',pants:'#3b9cff'},{skin:'#f5c49c',hair:'#6b3b1f',shirt:'#ffd23f',pants:'#ff7aa8',pig:true},{skin:'#d49a72',hair:'#1d1d2b',shirt:'#3b9cff',pants:'#ff9f1c'},{skin:'#ffe0c4',hair:'#8a4b22',shirt:'#8a63ff',pants:'#3ccf6e'},{skin:'#f0c09a',hair:'#2b1d14',shirt:'#ff9f1c',pants:'#3b9cff',pig:true}];
+// 1) 가운데: 손잡고 빙글빙글 동그라미 춤 (어린이 둘 + 곰 + 고양이)
+const ring=new THREE.Group();ring.position.set(0,0,.9);world.add(ring);
+[child(kidLook[0]),critter('bear'),child(kidLook[1]),critter('cat')].forEach((a,i)=>{const ang=i/4*Math.PI*2;a.position.set(Math.sin(ang)*1.35,0,Math.cos(ang)*1.35);a.rotation.y=ang;a.scale.setScalar(.82);ring.add(a);reg(a,{wave:'both'})});
+// 2) 그네: 어린이가 그네 타고, 토끼가 응원
+const swing=new THREE.Group();swing.position.set(-10.5,0,-.4);swing.rotation.y=.35;world.add(swing);
+{const b=M('#3b9cff');for(const sd of [-1,1])for(const fz of [-1,1]){const l=new THREE.Mesh(new THREE.CylinderGeometry(.09,.09,3.3,10),b);l.position.set(sd*1.5,1.55,fz*.5);l.rotation.x=fz*.3;l.castShadow=true;swing.add(l)}const top=new THREE.Mesh(new THREE.CylinderGeometry(.1,.1,3.2,10),M('#ffd23f'));top.rotation.z=Math.PI/2;top.position.y=3.1;swing.add(top)}
+const seat=new THREE.Group();seat.position.y=3.05;swing.add(seat);
+{for(const sd of [-1,1]){const r=new THREE.Mesh(new THREE.CylinderGeometry(.025,.025,2.2,6),M('#6b4a2c',{sheen:false}));r.position.set(sd*.4,-1.1,0);seat.add(r)}const st=new THREE.Mesh(new THREE.BoxGeometry(1,.12,.45),M('#ff5470'));st.position.y=-2.2;st.castShadow=true;seat.add(st);const k=child(kidLook[2]);k.scale.setScalar(.72);k.position.set(0,-2.55,.05);seat.add(k);reg(k,{wave:'both',still:true})}
+{const bn=critter('bunny');bn.position.set(-8.3,0,.9);bn.rotation.y=-.5;bn.scale.setScalar(.8);world.add(bn);reg(bn,{wave:'both'})}
+// 3) 시소: 어린이와 공룡
+const saw=new THREE.Group();saw.position.set(-5.4,0,.3);world.add(saw);
+{const piv=new THREE.Mesh(new THREE.ConeGeometry(.35,.6,4),M('#ff9f1c'));piv.position.y=.3;piv.castShadow=true;saw.add(piv)}
+const board=new THREE.Group();board.position.y=.62;saw.add(board);
+{const pl=new THREE.Mesh(new THREE.BoxGeometry(4.2,.16,.55),M('#3ccf6e'));pl.castShadow=true;board.add(pl);const k=child(kidLook[3]);k.scale.setScalar(.7);k.position.set(-1.75,-.2,0);k.rotation.y=Math.PI/2;board.add(k);reg(k,{wave:'up',still:true});const d=critter('dino');d.scale.setScalar(.7);d.position.set(1.75,-.25,0);d.rotation.y=-Math.PI/2;board.add(d);reg(d,{wave:'up',still:true})}
+// 4) 미끄럼틀: 어린이가 쓩 내려오고, 펭귄이 박수
+const slide=new THREE.Group();slide.position.set(7.2,0,-1.4);slide.rotation.y=-.45;world.add(slide);
+{const red=M('#ff5470'),yel=M('#ffd23f');for(const sx of [-.55,.55])for(const sz of [-.5,.5]){const p=new THREE.Mesh(new THREE.CylinderGeometry(.08,.08,2.7,10),red);p.position.set(sx,1.35,sz);p.castShadow=true;slide.add(p)}const top=new THREE.Mesh(new THREE.BoxGeometry(1.4,.16,1.2),red);top.position.y=2.7;slide.add(top);for(let i=0;i<5;i++){const r=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,1.1,8),yel);r.rotation.z=Math.PI/2;r.position.set(0,.45+i*.5,-.55);slide.add(r)}const ch=new THREE.Mesh(new THREE.BoxGeometry(1.05,.12,3.6),yel);ch.position.set(0,1.45,2.1);ch.rotation.x=.68;ch.castShadow=true;slide.add(ch);for(const sx of [-.55,.55]){const w=new THREE.Mesh(new THREE.BoxGeometry(.1,.3,3.6),yel);w.position.set(sx,1.6,2.1);w.rotation.x=.68;slide.add(w)}}
+const slider=child(kidLook[4]);slider.scale.setScalar(.7);slide.add(slider);reg(slider,{wave:'up',still:true,slide:true});
+{const pg=critter('penguin');pg.position.set(9.6,0,1.4);pg.rotation.y=-.6;pg.scale.setScalar(.8);world.add(pg);reg(pg,{wave:'clap'})}
+// 5) 연날리기: 어린이와 병아리
+const kiteKid=child(kidLook[5]);kiteKid.position.set(12.4,0,.6);kiteKid.rotation.y=-.5;kiteKid.scale.setScalar(.85);world.add(kiteKid);reg(kiteKid,{wave:'kite'});
+{const ck=critter('chick');ck.position.set(13.9,0,1.5);ck.rotation.y=-.8;ck.scale.setScalar(.7);world.add(ck);reg(ck,{wave:'both'})}
+const kite=new THREE.Group();{const sh=new THREE.Shape();sh.moveTo(0,1);sh.lineTo(.7,0);sh.lineTo(0,-1.2);sh.lineTo(-.7,0);sh.closePath();const k=new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:.05,bevelEnabled:false}),M('#ff9f1c',{sheen:false}));kite.add(k);for(let i=0;i<4;i++)kite.add(ball(['#3b9cff','#ff5470','#ffd23f','#3ccf6e'][i],.14,0,-1.5-i*.4,0,1,.6,.3,{sheen:false}))}kite.position.set(14,8,-5);world.add(kite);
+const kiteLine=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(),new THREE.Vector3()]),new THREE.LineBasicMaterial({color:0x3a2a20}));world.add(kiteLine);
+// 6) 두근이와 여우: 공 주고받기
+const mascot=critter('mascot');mascot.position.set(3.4,0,2.2);mascot.rotation.y=-.5;mascot.scale.setScalar(1.05);world.add(mascot);reg(mascot,{wave:'both',hop:true});
+const fox=critter('fox');fox.position.set(-2.9,0,2.5);fox.rotation.y=.5;fox.scale.setScalar(.85);world.add(fox);reg(fox,{wave:'up'});
+const toyBall=new THREE.Group();toyBall.add(ball('#ff5470',.32,0,0,0,1,1,1,{gloss:true}));toyBall.add(ball('#ffffff',.325,0,0,0,1,.25,1,{gloss:true}));world.add(toyBall);
 // 화면 맞추기
 function fit(){const w=header.clientWidth,h=header.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;const tan=Math.tan(THREE.MathUtils.degToRad(camera.fov/2));const Hh=Math.min(30,Math.max(9,3.2*h/(document.body.classList.contains('is-home')?175:140),11/camera.aspect));const d=Hh/(2*tan);const cy=.92*Hh/2;camera.position.set(0,cy+.6,d+1.2);camera.lookAt(0,cy-.25,0);camera.updateProjectionMatrix();renderer.render(scene,camera)}
 new ResizeObserver(fit).observe(header);fit();
@@ -112,15 +136,21 @@ const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const clock=new THREE.Clock();let onScreen=true;new IntersectionObserver(es=>onScreen=es[0].isIntersecting).observe(header);
 function frame(){requestAnimationFrame(frame);if(!onScreen||document.hidden)return;if(header.classList.contains('compact')&&frame.drawn)return;
  const t=reduced?1:clock.getElapsedTime();
- actors.forEach(a=>{const {body,head,arms,ears,kind,phase}=a.userData;const p=t*2.2+phase;
-  a.position.y=kind==='mascot'?Math.abs(Math.sin(p*.9))*.35:Math.abs(Math.sin(p))*.08;
-  body.rotation.z=Math.sin(p*.5)*.05;head.rotation.z=Math.sin(p*.6)*.08;head.rotation.y=Math.sin(p*.3)*.2+px*.3;
-  if(arms[1])arms[1].rotation.z=.35+(Math.sin(p*1.6)*.5+.6);
+ actors.forEach(a=>{const {body,head,arms,ears,kind,phase,wave,still,hop}=a.userData;const p=t*2.2+phase;
+  if(!still)a.position.y=hop?Math.abs(Math.sin(p*.9))*.4:Math.abs(Math.sin(p))*.08;
+  body.rotation.z=Math.sin(p*.5)*.05;head.rotation.z=Math.sin(p*.6)*.08;head.rotation.y=Math.sin(p*.3)*.2;
+  if(arms[0]&&arms[1]){if(wave==='both'||wave==='up'){arms[0].rotation.z=-(2.3+Math.sin(p*1.8)*.35);arms[1].rotation.z=2.3+Math.sin(p*1.8+1)*.35}else if(wave==='clap'){const c=Math.abs(Math.sin(p*3));arms[0].rotation.z=-(1.2+c*.5);arms[1].rotation.z=1.2+c*.5}else if(wave==='kite'){arms[1].rotation.z=2.4+Math.sin(p)*.1;arms[0].rotation.z=-.35}else arms[1].rotation.z=.35+(Math.sin(p*1.6)*.5+.6)}
   ears.forEach((e,i)=>e.rotation.x=Math.sin(p*1.3+i)*.12);
   (head.userData.eyes||[]).forEach(e=>e.scale.y=((t+phase)%3.6)<.13?.12:1)});
+ ring.rotation.y=t*.35;
+ seat.rotation.x=Math.sin(t*1.7)*.55;
+ board.rotation.z=Math.sin(t*1.4)*.22;
+ {const u=(t*.32)%1;const q=Math.min(1,u/.7);const y=2.95-(2.6*q),z=.55+3.2*q;slider.position.set(0,u<.7?y:.35,u<.7?z:3.75+(u-.7)*2);slider.rotation.x=u<.7?.25:0;slider.visible=u<.95}
+ {const u=(Math.sin(t*1.6)+1)/2;toyBall.position.set(-2.9+6.3*u,.35+Math.abs(Math.sin(t*3.2))*1.6,2.5-.3*u);toyBall.rotation.z=-t*4}
+ kite.position.set(14+Math.sin(t*.7)*.8,8+Math.sin(t*1.1)*.5,-5);kite.rotation.z=Math.sin(t*1.3)*.25;
+ {const hand=new THREE.Vector3(.55,1.2,.2);kiteKid.localToWorld(hand);world.worldToLocal(hand);const kp=kite.position.clone().add(new THREE.Vector3(0,-.9,0));kiteLine.geometry.setFromPoints([hand,kp])}
  clouds.forEach((c,i)=>{c.position.x+=.004*(1+i%3);if(c.position.x>34)c.position.x=-34});
  balloon.position.y=7.5+Math.sin(t*.8)*.4;balloon.rotation.y=t*.2;
- seat.rotation.x=Math.sin(t*1.8)*.5;
  if(!reduced){camera.position.x+=((px*1.2)-camera.position.x)*.03}
  renderer.render(scene,camera);frame.drawn=true}
 frame();

@@ -396,3 +396,25 @@ body.is-home .home-hello .change-tag{-webkit-text-stroke:0}
 body.is-home header.has-hero3d{padding-bottom:clamp(150px,21vh,200px)}
 body.is-home header.has-hero3d.compact{padding-bottom:12px}
 header nav:not(.topic-tabs){flex-wrap:wrap;row-gap:6px}
+
+/* ════ 관찰 탐정 단계 ════ */
+.step-panel[hidden]{display:none!important}
+.stepper{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:0 0 22px;position:relative;scroll-margin-top:220px}
+.stepper::before{content:'';position:absolute;left:8%;right:8%;top:30px;border-top:5px dotted var(--c-soft)}
+.step-dot{position:relative;flex-direction:column;gap:2px;padding:10px 6px 12px;min-height:0;background:#fff;color:var(--ink);border:3px solid #dbe5f5;border-radius:22px;box-shadow:0 5px 0 #c3d1e8,0 10px 14px -6px #1f2d5c33;font-size:15px}
+.step-num{position:absolute;top:-10px;left:-6px;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#fff;border:3px solid var(--c);color:var(--ink);font-size:14px}
+.step-ic{font-size:28px;line-height:1.1;font-family:var(--emoji)}
+.step-name{font-family:var(--font-fun);white-space:nowrap}
+.step-dot.done{background:var(--c-soft);border-color:var(--c)}
+.step-dot.done .step-num::after{content:'✓';position:absolute;inset:0;display:grid;place-items:center;background:var(--c);color:#fff;border-radius:50%}
+.step-dot[aria-current=step]{background:linear-gradient(180deg,color-mix(in srgb,var(--c) 60%,#fff),var(--c));color:#fff;border-color:var(--c-dark);box-shadow:0 6px 0 var(--c-dark),0 14px 18px -6px #1f2d5c55;transform:translateY(-3px)}
+.step-dot[aria-current=step] .step-num{background:#ffe14d;border-color:var(--ink)}
+.step-nav{display:flex;justify-content:space-between;gap:12px;margin:22px 0 6px}
+.step-nav button{font-size:19px;padding:12px 22px}
+.step-nav button:only-child,.step-nav button:not([hidden]):last-child{margin-left:auto}
+.step-in{animation:stepIn .4s cubic-bezier(.3,1.4,.5,1)}
+@keyframes stepIn{from{opacity:0;transform:translateX(30px)}to{opacity:1;transform:none}}
+.step-panel>summary{pointer-events:none;list-style:none}
+.step-panel>summary::-webkit-details-marker{display:none}
+@media(max-width:850px){.stepper{gap:6px}.step-dot{font-size:12px;padding:8px 2px 10px;border-radius:16px}.step-ic{font-size:22px}.step-name{white-space:normal;line-height:1.2}}
+@media(prefers-reduced-motion:reduce){.step-in{animation:none}}
