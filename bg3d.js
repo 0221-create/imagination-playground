@@ -82,6 +82,6 @@ function done(){
  try{if(typeof cartoonPlaying!=='undefined'&&!cartoonPlaying&&typeof renderCartoon==='function')renderCartoon(.6)}catch{}
 }
 // 관찰 탐정 화면을 처음 열 때 그려요 (첫 화면을 느리게 하지 않도록)
-const start=()=>{if(start.ran)return;start.ran=true;setTimeout(renderAll,50)};
+const start=()=>{if(start.ran)return;start.ran=true;setTimeout(renderAll,50)};window.ensureCartoonBG=start;
 const obs=document.getElementById('observe');
 if(obs&&!obs.hidden)start();else{addEventListener('hashchange',()=>{if(location.hash==='#observe')start()});new MutationObserver(()=>{if(obs&&!obs.hidden)start()}).observe(obs,{attributes:true,attributeFilter:['hidden']})}
