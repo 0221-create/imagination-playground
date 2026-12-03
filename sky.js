@@ -1,57 +1,75 @@
 'use strict';
-// 상단: 하늘 위 상상 놀이터 — 무지개, 구름 그네, 열기구, 관람차, 블록 성, 종이비행기, 연, 비눗방울
+// 상단 그림: 하늘 아래 상상 놀이터에서 친구들이 놀아요 (그네 · 시소 · 미끄럼틀 · 연날리기 · 관찰 · 비눗방울)
 (()=>{
 const header=document.querySelector('header');if(!header)return;
-const art=document.createElement('div');art.className='sky-art';art.setAttribute('aria-hidden','true');
-art.innerHTML=`<svg viewBox="0 0 1600 340" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg">
+const INK='#1f2d5c',SK=['#ffd9b8','#f5c49c','#e8b08a','#d49a72'];
+// 어린이 그리기: 발 가운데가 (0,0), 키 약 150
+function kid({skin=SK[0],hair='#3b2a20',style='bob',shirt='#ff5470',pants='#3b9cff',pose='wave',sit=false,face=1}={}){
+ const o=`stroke="${INK}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"`;
+ const limb=(d,c,w=12)=>`<path d="${d}" fill="none" stroke="${INK}" stroke-width="${w+7}" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+ let legs;
+ if(sit)legs=`${limb('M-10 -46H22V-10',pants,13)}${limb('M10 -46H40V-10',pants,13)}<ellipse cx="26" cy="-4" rx="12" ry="7" fill="#fff" ${o}/><ellipse cx="44" cy="-4" rx="12" ry="7" fill="#fff" ${o}/>`;
+ else if(pose==='run')legs=`${limb('M-8 -50 -22 -8',pants)}${limb('M8 -50 20 -14 34 -18',pants)}<ellipse cx="-26" cy="-4" rx="12" ry="7" fill="#fff" ${o}/><ellipse cx="38" cy="-16" rx="11" ry="7" fill="#fff" ${o}/>`;
+ else legs=`<rect x="-18" y="-52" width="15" height="48" rx="7" fill="${pants}" ${o}/><rect x="3" y="-52" width="15" height="48" rx="7" fill="${pants}" ${o}/><ellipse cx="-12" cy="-4" rx="13" ry="7" fill="#fff" ${o}/><ellipse cx="12" cy="-4" rx="13" ry="7" fill="#fff" ${o}/>`;
+ const arm=(sd,dir)=>{const sx=sd*24,sy=-90;const ends={up:[sd*40,-150],wave:[sd*44,-140],down:[sd*30,-52],fwd:[sd*50,-104],hold:[sd*46,-128]};const [ex,ey]=ends[dir]||ends.down;const mx=(sx+ex)/2+sd*8,my=(sy+ey)/2;return limb(`M${sx} ${sy}Q${mx} ${my} ${ex} ${ey}`,shirt,11)+`<circle cx="${ex}" cy="${ey}" r="8" fill="${skin}" ${o}/>`};
+ const arms={wave:['down','wave'],up:['up','up'],down:['down','down'],hold:['down','hold'],fwd:['fwd','fwd'],run:['fwd','down'],look:['down','fwd']}[pose]||['down','down'];
+ const body=`<path d="M-26 -50 -24 -96Q0 -108 24 -96L26 -50Q0 -42 -26 -50z" fill="${shirt}" ${o}/><path d="M-12 -98q12 10 24 0" fill="none" stroke="#fff" stroke-width="4" opacity=".7"/>`;
+ const hy=-130;
+ const hairBack={bob:`<path d="M-34 ${hy+6}q-4-44 34-44t34 44v14h-12v-12h-44v12h-12z" fill="${hair}" ${o}/>`,pig:`<circle cx="-38" cy="${hy+4}" r="12" fill="${hair}" ${o}/><circle cx="38" cy="${hy+4}" r="12" fill="${hair}" ${o}/>`,curly:`<g fill="${hair}" ${o}><circle cx="-26" cy="${hy-14}" r="14"/><circle cx="0" cy="${hy-24}" r="16"/><circle cx="26" cy="${hy-14}" r="14"/></g>`,short:''}[style]||'';
+ const head=`<circle cx="-30" cy="${hy+4}" r="8" fill="${skin}" ${o}/><circle cx="30" cy="${hy+4}" r="8" fill="${skin}" ${o}/><circle cx="0" cy="${hy}" r="30" fill="${skin}" ${o}/>`;
+ const hairFront={bob:`<path d="M-30 ${hy-4}q6-28 30-28t30 28q-16-8-30-4t-30 4z" fill="${hair}" ${o}/>`,pig:`<path d="M-30 ${hy-2}q4-30 30-30t30 30q-14-12-30-10t-30 10z" fill="${hair}" ${o}/>`,curly:`<path d="M-28 ${hy-6}q10-22 28-22t28 22q-14-6-28-6t-28 6z" fill="${hair}" ${o}/>`,short:`<path d="M-30 ${hy-2}q2-32 30-32t30 32q-8-6-16-8l-6 6-6-8q-10 6-32 10z" fill="${hair}" ${o}/>`}[style]||'';
+ const f=`<ellipse cx="-11" cy="${hy+2}" rx="4.5" ry="6" fill="${INK}"/><ellipse cx="11" cy="${hy+2}" rx="4.5" ry="6" fill="${INK}"/><circle cx="-9.5" cy="${hy}" r="1.8" fill="#fff"/><circle cx="12.5" cy="${hy}" r="1.8" fill="#fff"/><ellipse cx="-19" cy="${hy+12}" rx="6" ry="3.5" fill="#ff8fa8" opacity=".85"/><ellipse cx="19" cy="${hy+12}" rx="6" ry="3.5" fill="#ff8fa8" opacity=".85"/>${face?`<path d="M-9 ${hy+12}q9 10 18 0" fill="#fff" stroke="${INK}" stroke-width="3.5" stroke-linecap="round"/>`:`<ellipse cx="0" cy="${hy+15}" rx="6" ry="7" fill="#d64560" stroke="${INK}" stroke-width="3"/>`}`;
+ return `<g class="kid">${hairBack}${legs}${arm(-1,arms[0])}${body}${arm(1,arms[1])}${head}${hairFront}${f}</g>`;
+}
+const T=(x,y,s=1,inner='',cls='')=>`<g ${cls?`class="${cls}"`:''} transform="translate(${x} ${y}) scale(${s})">${inner}</g>`;
+const cloud=`<path d="M20 60c-18 0-20-28 0-30 2-22 34-28 44-10 10-18 46-14 46 10 22-2 26 30 4 30z" fill="#fff"/><path d="M28 56c-8 0-10-10-2-12" fill="none" stroke="#dcefff" stroke-width="6" stroke-linecap="round"/>`;
+const flower=c=>`<path d="M0 0v-26" stroke="#2fa35a" stroke-width="4"/><path d="M0-10q-12-4-14-12 10 0 14 8" fill="#3ccf6e"/>${[0,72,144,216,288].map(a=>`<ellipse cx="0" cy="-36" rx="7" ry="10" transform="rotate(${a} 0 -28)" fill="${c}" stroke="${INK}" stroke-width="2.5"/>`).join('')}<circle cx="0" cy="-28" r="6" fill="#ffd43b" stroke="${INK}" stroke-width="2.5"/>`;
+const tree=(c='#2fb36b')=>`<rect x="-9" y="-60" width="18" height="60" rx="6" fill="#9a6a3a" stroke="${INK}" stroke-width="4"/><circle cx="0" cy="-84" r="42" fill="${c}" stroke="${INK}" stroke-width="4"/><circle cx="-14" cy="-96" r="12" fill="#ffffff55"/><circle cx="18" cy="-74" r="6" fill="#ff5470"/><circle cx="-18" cy="-66" r="6" fill="#ff5470"/>`;
+const butterfly=`<g class="flap"><ellipse cx="-9" cy="-4" rx="9" ry="12" fill="#ff9fd0" stroke="${INK}" stroke-width="2.5"/><ellipse cx="9" cy="-4" rx="9" ry="12" fill="#ffd43b" stroke="${INK}" stroke-width="2.5"/></g><rect x="-2" y="-14" width="4" height="18" rx="2" fill="${INK}"/>`;
+const svg=`<svg viewBox="0 0 1600 700" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg">
 <defs>
- <linearGradient id="sky-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#58b8ff"/><stop offset=".55" stop-color="#9fdcff"/><stop offset="1" stop-color="#d9f4ff"/></linearGradient>
- <radialGradient id="sun-g" cx=".4" cy=".35"><stop offset="0" stop-color="#fff7b0"/><stop offset=".6" stop-color="#ffd43b"/><stop offset="1" stop-color="#ffab00"/></radialGradient>
- <linearGradient id="hill-a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8ee36f"/><stop offset="1" stop-color="#4cc45a"/></linearGradient>
- <linearGradient id="hill-b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b6f08c"/><stop offset="1" stop-color="#74d867"/></linearGradient>
- <g id="cloud"><path d="M20 60c-18 0-20-28 0-30 2-22 34-28 44-10 10-18 46-14 46 10 22-2 26 30 4 30z" fill="#fff"/><path d="M20 60c-18 0-20-28 0-30 2-22 34-28 44-10 10-18 46-14 46 10 22-2 26 30 4 30z" fill="none" stroke="#1f2d5c" stroke-width="4" stroke-linejoin="round" opacity=".18"/></g>
- <g id="star4"><path d="M0-14 4-4 14 0 4 4 0 14-4 4-14 0-4-4z"/></g>
+ <linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4fb3ff"/><stop offset=".5" stop-color="#93d8ff"/><stop offset=".72" stop-color="#d6f3ff"/></linearGradient>
+ <radialGradient id="sn" cx=".38" cy=".35"><stop offset="0" stop-color="#fff9c4"/><stop offset=".6" stop-color="#ffd43b"/><stop offset="1" stop-color="#ffab00"/></radialGradient>
+ <linearGradient id="h1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b9f28f"/><stop offset="1" stop-color="#7ad86a"/></linearGradient>
+ <linearGradient id="h2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8ce46e"/><stop offset="1" stop-color="#46bf57"/></linearGradient>
+ <linearGradient id="sl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe066"/><stop offset="1" stop-color="#ffad1f"/></linearGradient>
 </defs>
-<rect width="1600" height="340" fill="url(#sky-g)"/>
-<!-- 해 -->
-<g class="sky-sun" transform="translate(1535 205) scale(.8)"><g class="rays" fill="#ffe066" opacity=".75">${Array.from({length:12},(_,i)=>`<path transform="rotate(${i*30})" d="M-7 -62 0 -86 7 -62z"/>`).join('')}</g><circle r="48" fill="url(#sun-g)" stroke="#1f2d5c" stroke-width="5"/><circle cx="-16" cy="-6" r="6" fill="#1f2d5c"/><circle cx="16" cy="-6" r="6" fill="#1f2d5c"/><path d="M-18 14q18 16 36 0" fill="none" stroke="#1f2d5c" stroke-width="5" stroke-linecap="round"/><circle cx="-28" cy="10" r="7" fill="#ff8fa8" opacity=".8"/><circle cx="28" cy="10" r="7" fill="#ff8fa8" opacity=".8"/></g>
-<!-- 무지개 -->
-<g fill="none" stroke-width="16" opacity=".92" stroke-linecap="round"><path d="M330 330a470 300 0 0 1 940 0" stroke="#ff5470"/><path d="M346 330a454 284 0 0 1 908 0" stroke="#ff9f1c"/><path d="M362 330a438 268 0 0 1 876 0" stroke="#ffd43b"/><path d="M378 330a422 252 0 0 1 844 0" stroke="#3ccf6e"/><path d="M394 330a406 236 0 0 1 812 0" stroke="#3b9cff"/><path d="M410 330a390 220 0 0 1 780 0" stroke="#8a63ff"/></g>
-<!-- 흘러가는 구름 -->
-<g class="drift d1"><use href="#cloud" transform="translate(120 20) scale(1.1)"/></g>
-<g class="drift d2"><use href="#cloud" transform="translate(930 8) scale(.9)"/></g>
-<g class="drift d3"><use href="#cloud" transform="translate(1180 120) scale(.7)"/></g>
-<!-- 구름 그네 -->
-<g class="swing-cloud"><use href="#cloud" transform="translate(560 6) scale(1.25)"/>
- <g class="swing" style="transform-origin:640px 70px"><path d="M612 70v96M668 70v96" stroke="#1f2d5c" stroke-width="4"/><rect x="600" y="162" width="80" height="14" rx="7" fill="#ff7aa8" stroke="#1f2d5c" stroke-width="4"/>
- <g transform="translate(640 140)"><circle r="22" fill="#c89466" stroke="#6f4b35" stroke-width="4"/><circle cx="-16" cy="-18" r="9" fill="#c89466" stroke="#6f4b35" stroke-width="4"/><circle cx="16" cy="-18" r="9" fill="#c89466" stroke="#6f4b35" stroke-width="4"/><circle cx="-7" cy="-3" r="3" fill="#1f2d5c"/><circle cx="7" cy="-3" r="3" fill="#1f2d5c"/><path d="M-6 6q6 5 12 0" fill="none" stroke="#1f2d5c" stroke-width="3" stroke-linecap="round"/></g></g></g>
-<!-- 열기구 -->
-<g class="balloon" transform="translate(1010 40)"><path d="M0 0c-44 0-62 34-56 62 6 26 34 44 46 58h20c12-14 40-32 46-58C62 34 44 0 0 0z" fill="#ffd43b" stroke="#1f2d5c" stroke-width="5"/><path d="M0 0c-18 10-24 70-10 120M0 0c18 10 24 70 10 120" fill="none" stroke="#ff5470" stroke-width="10"/><path d="M-10 120l-8 26M10 120l8 26" stroke="#1f2d5c" stroke-width="3"/><rect x="-22" y="144" width="44" height="28" rx="6" fill="#c97a3d" stroke="#1f2d5c" stroke-width="4"/><g transform="translate(0 138)"><circle r="12" fill="#f7d4df" stroke="#a76c80" stroke-width="3"/><path d="M-7-10q-4-26 2-26t3 24M7-10q4-26-2-26t-3 24" fill="#f7d4df" stroke="#a76c80" stroke-width="3"/></g></g>
-<!-- 관람차 -->
-<g transform="translate(1250 230)"><path d="M-46 100 0 0 46 100" fill="none" stroke="#1f2d5c" stroke-width="7" stroke-linecap="round"/>
- <g class="wheel"><circle r="78" fill="none" stroke="#1f2d5c" stroke-width="6"/><circle r="78" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="6 10"/>${Array.from({length:8},(_,i)=>{const a=i*Math.PI/4,x=Math.cos(a)*78,y=Math.sin(a)*78,c=['#ff5470','#ffd43b','#3ccf6e','#3b9cff','#8a63ff','#ff9f1c','#ff7aa8','#22b07a'][i];return `<path d="M0 0L${x.toFixed(1)} ${y.toFixed(1)}" stroke="#1f2d5c" stroke-width="3"/><g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><g class="cab"><rect x="-13" y="-2" width="26" height="20" rx="6" fill="${c}" stroke="#1f2d5c" stroke-width="3"/></g></g>`}).join('')}<circle r="10" fill="#ffd43b" stroke="#1f2d5c" stroke-width="4"/></g></g>
-<!-- 언덕 -->
-<path d="M0 300C200 250 380 262 560 292S900 330 1060 290 1400 236 1600 276V340H0z" fill="url(#hill-b)"/>
-<path d="M0 322C260 290 520 300 760 318S1240 338 1600 306V340H0z" fill="url(#hill-a)"/>
-<!-- 블록 성 (모양 마을) -->
-<g transform="translate(60 196)" stroke="#1f2d5c" stroke-width="4" stroke-linejoin="round"><rect x="0" y="40" width="52" height="66" rx="6" fill="#3b9cff"/><path d="M-6 42 26 6 58 42z" fill="#ff5470"/><rect x="52" y="20" width="44" height="86" rx="6" fill="#ffd43b"/><circle cx="74" cy="6" r="20" fill="#3ccf6e"/><rect x="96" y="56" width="52" height="50" rx="6" fill="#8a63ff"/><path d="M96 58l26-30 26 30z" fill="#ff9f1c"/><rect x="62" y="74" width="24" height="32" rx="12" fill="#fff"/><path d="M26 6V-18" /><path d="M26-18l22 8-22 8z" fill="#ff7aa8"/></g>
-<!-- 미끄럼틀 -->
-<g transform="translate(1460 222)" stroke="#1f2d5c" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"><path d="M0 90V10M30 90V10" fill="none"/><path d="M0 20h30M0 45h30M0 70h30" fill="none"/><rect x="-6" y="0" width="42" height="14" rx="6" fill="#ff5470"/><path d="M36 8c40 6 60 60 104 78l-6 14C80 84 64 36 36 26z" fill="#ffd43b"/></g>
-<!-- 종이비행기 -->
-<g class="plane"><path d="M0 0l60 18-60 18 12-18z" fill="#fff" stroke="#1f2d5c" stroke-width="4" stroke-linejoin="round"/><path d="M12 18h48" stroke="#1f2d5c" stroke-width="3"/><path d="M-10 20c-40 10-60-20-110-6" fill="none" stroke="#fff" stroke-width="4" stroke-dasharray="8 10" stroke-linecap="round"/></g>
-<!-- 연 -->
-<g class="kite" transform="translate(300 150)"><path d="M0-34 26 0 0 40-26 0z" fill="#ff7aa8" stroke="#1f2d5c" stroke-width="4" stroke-linejoin="round"/><path d="M0-34V40M-26 0h52" stroke="#1f2d5c" stroke-width="2.5"/><path d="M0 40c10 20-14 34 0 52s-12 30 4 46" fill="none" stroke="#1f2d5c" stroke-width="3"/><path d="M-6 62l12 4-12 4zM-6 96l12 4-12 4z" fill="#ffd43b" stroke="#1f2d5c" stroke-width="2"/></g>
-<!-- 날아다니는 모양과 반짝이 -->
-<g class="float f1" fill="#ff9f1c" stroke="#1f2d5c" stroke-width="4" stroke-linejoin="round"><path d="M400 210l18-30 18 30z"/></g>
-<g class="float f2" fill="#3ccf6e" stroke="#1f2d5c" stroke-width="4"><rect x="820" y="140" width="28" height="28" rx="5" transform="rotate(14 834 154)"/></g>
-<g class="float f3" fill="#3b9cff" stroke="#1f2d5c" stroke-width="4"><circle cx="1010" cy="200" r="14"/></g>
-<g class="twinkle" fill="#fff"><use href="#star4" transform="translate(420 40)"/><use href="#star4" transform="translate(760 40) scale(.8)"/><use href="#star4" transform="translate(1330 170) scale(.7)"/><use href="#star4" transform="translate(180 210) scale(.6)"/><use href="#star4" transform="translate(1540 160) scale(.9)"/></g>
-<g class="bubbles" fill="#ffffff66" stroke="#fff" stroke-width="3"><circle class="bb b1" cx="900" cy="300" r="12"/><circle class="bb b2" cx="940" cy="310" r="8"/><circle class="bb b3" cx="720" cy="306" r="10"/><circle class="bb b4" cx="1150" cy="300" r="9"/></g>
+<rect width="1600" height="700" fill="url(#sk)"/>
+${T(1470,110,1,`<g class="rays" fill="#ffe066" opacity=".8">${Array.from({length:12},(_,i)=>`<path transform="rotate(${i*30})" d="M-9 -70 0 -100 9 -70z"/>`).join('')}</g><circle r="56" fill="url(#sn)" stroke="${INK}" stroke-width="5"/><ellipse cx="-18" cy="-8" rx="6" ry="8" fill="${INK}"/><ellipse cx="18" cy="-8" rx="6" ry="8" fill="${INK}"/><path d="M-20 16q20 18 40 0" fill="#fff" stroke="${INK}" stroke-width="5" stroke-linecap="round"/><circle cx="-34" cy="12" r="8" fill="#ff8fa8" opacity=".8"/><circle cx="34" cy="12" r="8" fill="#ff8fa8" opacity=".8"/>`)}
+<g fill="none" stroke-width="22" stroke-linecap="round" opacity=".95">${['#ff5470','#ff9f1c','#ffd43b','#3ccf6e','#3b9cff','#8a63ff'].map((c,i)=>`<path d="M${300+i*21} 560a${500-i*21} ${360-i*21} 0 0 1 ${1000-i*42} 0" stroke="${c}"/>`).join('')}</g>
+<g class="drift d1">${T(60,40,1.3,cloud)}</g><g class="drift d2">${T(820,20,1.05,cloud)}</g><g class="drift d3">${T(1180,230,.8,cloud)}</g><g class="drift d4">${T(380,250,.7,cloud)}</g>
+<g class="balloon">${T(1210,150,1,`<path d="M0 0c-50 0-70 38-64 70 7 30 40 50 52 66h24c12-16 45-36 52-66C70 38 50 0 0 0z" fill="#ff7aa8" stroke="${INK}" stroke-width="5"/><path d="M0 0c-22 12-28 80-12 136M0 0c22 12 28 80 12 136" fill="none" stroke="#ffd43b" stroke-width="12"/><path d="M-12 136l-9 28M12 136l9 28" stroke="${INK}" stroke-width="3.5"/>`+T(0,182,.42,kid({skin:SK[1],hair:'#2b1d14',style:'short',shirt:'#3ccf6e',pose:'wave'}))+`<rect x="-26" y="162" width="52" height="32" rx="7" fill="#c97a3d" stroke="${INK}" stroke-width="4"/>`)}</g>
+<g class="plane"><path d="M0 0l64 20-64 20 13-20z" fill="#fff" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/><path d="M13 20h51" stroke="${INK}" stroke-width="3"/><path d="M-12 22c-44 12-66-22-120-6" fill="none" stroke="#fff" stroke-width="5" stroke-dasharray="9 11" stroke-linecap="round"/></g>
+${T(1080,440,1,`<path d="M-60 120 0 0 60 120" fill="none" stroke="${INK}" stroke-width="8" stroke-linecap="round"/><g class="wheel"><circle r="104" fill="none" stroke="${INK}" stroke-width="7"/><circle r="104" fill="none" stroke="#fff" stroke-width="2.5" stroke-dasharray="7 12"/>${Array.from({length:8},(_,i)=>{const a=i*Math.PI/4,x=(Math.cos(a)*104).toFixed(1),y=(Math.sin(a)*104).toFixed(1),c=['#ff5470','#ffd43b','#3ccf6e','#3b9cff','#8a63ff','#ff9f1c','#ff7aa8','#22b07a'][i];return `<path d="M0 0L${x} ${y}" stroke="${INK}" stroke-width="3.5"/><g transform="translate(${x} ${y})"><g class="cab"><path d="M0-4v6" stroke="${INK}" stroke-width="3"/><rect x="-17" y="2" width="34" height="26" rx="8" fill="${c}" stroke="${INK}" stroke-width="3.5"/><rect x="-11" y="7" width="22" height="9" rx="3" fill="#dff4ff"/></g></g>`}).join('')}<circle r="13" fill="#ffd43b" stroke="${INK}" stroke-width="4"/></g>`)}
+<path d="M0 520C180 470 380 480 600 510S1000 560 1200 510 1480 460 1600 490V700H0z" fill="url(#h1)" stroke="${INK}" stroke-width="4" stroke-opacity=".25"/>
+${T(40,540,1,`<g stroke="${INK}" stroke-width="5" stroke-linejoin="round"><rect x="0" y="40" width="70" height="80" rx="8" fill="#3b9cff"/><path d="M-8 44 35 0 78 44z" fill="#ff5470"/><rect x="70" y="10" width="60" height="110" rx="8" fill="#ffd43b"/><circle cx="100" cy="-6" r="28" fill="#3ccf6e"/><rect x="130" y="60" width="70" height="60" rx="8" fill="#8a63ff"/><path d="M130 62l35-36 35 36z" fill="#ff9f1c"/><rect x="86" y="74" width="28" height="46" rx="14" fill="#fff"/><path d="M35 0V-30" fill="none"/><path d="M35-30l26 9-26 9z" fill="#ff7aa8"/><circle cx="35" cy="78" r="12" fill="#fff"/></g>`)}
+${T(290,520,1,tree('#2fb36b'))}${T(1560,500,.9,tree('#22a35f'))}
+<path d="M0 590C260 560 520 572 800 590S1340 610 1600 576V700H0z" fill="url(#h2)" stroke="${INK}" stroke-width="4" stroke-opacity=".3"/>
+<path d="M-20 690C240 640 520 650 800 660S1320 690 1640 640" fill="none" stroke="#f4dca0" stroke-width="34" stroke-linecap="round" opacity=".9"/>
+<g class="kite">${T(400,150,1,`<path d="M0-40 30 0 0 46-30 0z" fill="#ff9f1c" stroke="${INK}" stroke-width="4.5" stroke-linejoin="round"/><path d="M0-40V46M-30 0h60" stroke="${INK}" stroke-width="3"/><path d="M0 46c12 22-16 38 0 58s-14 34 4 52" fill="none" stroke="${INK}" stroke-width="3"/><path d="M-7 70l14 5-14 5zM-7 108l14 5-14 5z" fill="#3b9cff" stroke="${INK}" stroke-width="2"/>`)}</g>
+<path d="M400 196Q360 420 244 540" fill="none" stroke="${INK}" stroke-width="2.5"/>
+${T(200,660,.95,kid({skin:SK[0],hair:'#2b1d14',style:'pig',shirt:'#ff5470',pants:'#8a63ff',pose:'hold'}))}
+${T(470,690,1,`<path d="M0 0 40-200 80 0M200 0l-40-200-40 200" fill="none" stroke="#ff5470" stroke-width="10" stroke-linecap="round"/><path d="M30-200h140" stroke="${INK}" stroke-width="12" stroke-linecap="round"/><path d="M30-200h140" stroke="#ffd43b" stroke-width="6" stroke-linecap="round"/>`)}
+<g class="swing2"><path d="M548 490v128M592 490v128" stroke="${INK}" stroke-width="4"/><rect x="536" y="614" width="68" height="12" rx="6" fill="#3b9cff" stroke="${INK}" stroke-width="4"/>${T(556,618,.8,kid({skin:SK[2],hair:'#1d1d2b',style:'curly',shirt:'#ffd43b',pants:'#3b9cff',pose:'up',sit:true}))}</g>
+<g transform="translate(860 660)"><path d="M-22 0 0-40 22 0z" fill="#ff9f1c" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/>
+ <g class="seesaw"><rect x="-150" y="-52" width="300" height="16" rx="8" fill="#3ccf6e" stroke="${INK}" stroke-width="5"/>${T(-150,-50,.72,kid({skin:SK[0],hair:'#6b3b1f',style:'bob',shirt:'#8a63ff',pants:'#ff5470',pose:'up',sit:true}))}${T(150,-50,.72,`<g transform="scale(-1 1)">${kid({skin:SK[3],hair:'#1d1d2b',style:'short',shirt:'#ff9f1c',pants:'#22b07a',pose:'up',sit:true,face:0})}</g>`)}</g></g>
+${T(1230,690,1,`<g stroke="${INK}" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"><path d="M0 0V-170M44 0V-170" fill="none"/><path d="M0-30h44M0-70h44M0-110h44M0-150h44" fill="none"/><rect x="-10" y="-186" width="64" height="20" rx="8" fill="#ff5470"/><path d="M50-176c70 8 96 120 170 160l-10 20C130-30 104-132 50-150z" fill="url(#sl)"/></g>`)}
+<g class="slider">${T(1296,548,.72,kid({skin:SK[1],hair:'#3b2a20',style:'pig',shirt:'#3b9cff',pants:'#ffd43b',pose:'up',sit:true,face:0}))}</g>
+${T(700,690,.9,kid({skin:SK[2],hair:'#2b1d14',style:'short',shirt:'#22b07a',pants:'#3b9cff',pose:'fwd'}))}
+${T(1430,690,.9,kid({skin:SK[0],hair:'#8a4b22',style:'bob',shirt:'#ff7aa8',pants:'#8a63ff',pose:'look'}))}
+${T(1478,596,1,`<circle r="20" fill="#e8fbff" fill-opacity=".7" stroke="${INK}" stroke-width="5"/><path d="M-14 14-30 30" stroke="${INK}" stroke-width="9" stroke-linecap="round"/>`)}
+<g class="runner">${T(1010,690,.85,kid({skin:SK[1],hair:'#1d1d2b',style:'curly',shirt:'#ff9f1c',pants:'#3b9cff',pose:'run'}))}</g>
+${[[130,690,'#ff7aa8'],[160,676,'#ffd43b'],[640,684,'#8a63ff'],[1120,684,'#ff5470'],[1520,690,'#3b9cff'],[1560,676,'#ff9f1c'],[350,684,'#3b9cff']].map(([x,y,c])=>T(x,y,1,flower(c))).join('')}
+<g class="bfly b1">${T(1530,560,1,butterfly)}</g><g class="bfly b2">${T(150,560,.9,butterfly)}</g>
+<g fill="#ffffff55" stroke="#fff" stroke-width="3"><circle class="bb q1" cx="760" cy="560" r="14"/><circle class="bb q2" cx="790" cy="575" r="9"/><circle class="bb q3" cx="740" cy="585" r="11"/><circle class="bb q4" cx="820" cy="560" r="7"/></g>
+<g class="float f1" fill="#ff9f1c" stroke="${INK}" stroke-width="4" stroke-linejoin="round"><path d="M640 300l20-34 20 34z"/></g>
+<g class="float f2" fill="#3ccf6e" stroke="${INK}" stroke-width="4"><rect x="960" y="250" width="32" height="32" rx="6"/></g>
+<g class="float f3" fill="#3b9cff" stroke="${INK}" stroke-width="4"><circle cx="560" cy="380" r="16"/></g>
+<g class="twinkle" fill="#fff">${[[520,90,1],[760,60,.8],[1350,300,.7],[220,330,.7],[960,150,.9],[1580,260,.7]].map(([x,y,s])=>`<path transform="translate(${x} ${y}) scale(${s})" d="M0-16 5-5 16 0 5 5 0 16-5 5-16 0-5-5z"/>`).join('')}</g>
 </svg>`;
-header.prepend(art);
-// 로고 글자마다 색
+const art=document.createElement('div');art.className='sky-art';art.setAttribute('aria-hidden','true');art.innerHTML=svg;header.prepend(art);
+const hello=document.createElement('p');hello.className='home-hello';hello.innerHTML='오늘은 <b>어디로</b> 놀러 갈까요?';header.querySelector('.topic-tabs')?.before(hello);
 const brand=header.querySelector('.brand');
-if(brand&&!brand.querySelector('.logo-word')){const icon=brand.querySelector('.brand-icon');const text=brand.textContent.replace(icon?icon.textContent:'','').trim();const cols=['#ff5470','#ff9f1c','#ffd43b','#3ccf6e','#3b9cff','#8a63ff','#ff7aa8'];const word=document.createElement('span');word.className='logo-word';let k=0;[...text].forEach(ch=>{const s=document.createElement('span');s.textContent=ch;if(ch.trim()){s.style.setProperty('--lc',cols[k%cols.length]);s.style.setProperty('--ld',(k*0.09)+'s');k++}else s.className='sp';word.append(s)});brand.replaceChildren(...(icon?[icon]:[]),word);brand.setAttribute('aria-label','두근두근 상상 놀이터')}
-// 내려가면 머리가 작아져요
-let compact=false;const onScroll=()=>{const y=scrollY;if(!compact&&y>140){compact=true;header.classList.add('compact')}else if(compact&&y<30){compact=false;header.classList.remove('compact')}};addEventListener('scroll',onScroll,{passive:true});onScroll();
+if(brand&&!brand.querySelector('.logo-word')){const icon=brand.querySelector('.brand-icon');const text=brand.textContent.replace(icon?icon.textContent:'','').trim();const cols=['#ff5470','#ff9f1c','#ffd43b','#3ccf6e','#3b9cff','#8a63ff','#ff7aa8'];const word=document.createElement('span');word.className='logo-word';let k=0;[...text].forEach(ch=>{const s=document.createElement('span');s.textContent=ch;if(ch.trim()){s.style.setProperty('--lc',cols[k%cols.length]);s.style.setProperty('--ld',(k*0.09)+'s');k++}else s.className='sp';word.append(s)});brand.replaceChildren(...(icon?[icon]:[]),word);brand.setAttribute('aria-label','두근두근 상상 놀이터 처음 화면')}
+let compact=false;const onScroll=()=>{const y=scrollY;if(!compact&&y>160){compact=true;header.classList.add('compact')}else if(compact&&y<30){compact=false;header.classList.remove('compact')}};addEventListener('scroll',onScroll,{passive:true});onScroll();
 })();
