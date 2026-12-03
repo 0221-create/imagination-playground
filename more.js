@@ -18,13 +18,17 @@ let ctx;
 function audio(){try{ctx??=new(window.AudioContext||window.webkitAudioContext)();ctx.resume();return ctx}catch{return null}}
 function playBar(bar,beatSec,when){const a=audio();if(!a)return;let t=when??a.currentTime+.02;bar.forEach(([n,b])=>{const o=a.createOscillator(),o2=a.createOscillator(),g=a.createGain();o.type='triangle';o2.type='sine';o.frequency.value=N[n];o2.frequency.value=N[n]*2;o.connect(g);o2.connect(g);g.connect(a.destination);const d=b*beatSec;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.13,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+Math.max(.15,d*.95));o.start(t);o2.start(t);o.stop(t+d);o2.stop(t+d);t+=d})}
 // 춤 동작이 바뀔 때마다 부르는 tone()을 노래로 바꿔요 (소리 켜짐일 때만)
-window.tone=function(){if(typeof sound!=='undefined'&&!sound)return;const s=SONGS[window.toySong]||SONGS.star;const tempo=+($('#dance-tempo')?.value||100);const i=(typeof beat==='number'&&beat>=0?beat:0)%s.bars.length;playBar(s.bars[i],60/tempo)};
+window.songOn=true;
+window.tone=function(){if(!window.songOn)return;const s=SONGS[window.toySong]||SONGS.star;const tempo=+($('#dance-tempo')?.value||100);const i=(typeof beat==='number'&&beat>=0?beat:0)%s.bars.length;playBar(s.bars[i],60/tempo)};
 function preview(id){const s=SONGS[id],sec=60/100,a=audio();if(!a)return;let t=a.currentTime+.05;s.bars.slice(0,4).forEach(bar=>{playBar(bar,sec,t);t+=2*sec})}
+// 브라우저는 사용자가 누른 순간에만 소리를 켤 수 있어요: 춤추기를 누르는 순간 소리 장치를 깨워 둬요
+['#dance-play','#toy-songs'].forEach(sel=>document.querySelector(sel)?.addEventListener('pointerdown',()=>audio(),true));document.querySelector('#dance-play')?.addEventListener('click',()=>audio(),true);
 window.setToySong=id=>{if(!SONGS[id])return;window.toySong=id;document.querySelectorAll('#toy-songs .pic-card').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.song===id)))};
 const kind=$('#toy-kind')?.closest('label');
 if(kind){const box=mk('div','song-box');box.append(mk('h3',undefined,'🎵 장난감 노래를 골라요'));const row=mk('div','choices pic-choices song-choices');row.id='toy-songs';
- Object.entries(SONGS).forEach(([id,s])=>{const b=mk('button','pic-card');b.type='button';b.dataset.song=id;const p=mk('span','pic',s.pic);p.setAttribute('aria-hidden','true');b.append(p,mk('span',undefined,s.name));b.onclick=()=>{setToySong(id);preview(id);const st=$('#dance-status');if(st)st.textContent=`‘${s.name}’에 맞춰 춤춰요!`+((typeof sound!=='undefined'&&!sound)?' 춤출 때 노래를 들으려면 위의 ‘소리 꺼짐’을 눌러 켜요.':'')};row.append(b)});
- box.append(row,mk('p','hint','노래를 누르면 앞부분을 들려줘요. 춤을 시작하면 동작 하나에 노래 한 마디씩 나와요.'));kind.after(box);setToySong('star')}
+ Object.entries(SONGS).forEach(([id,s])=>{const b=mk('button','pic-card');b.type='button';b.dataset.song=id;const p=mk('span','pic',s.pic);p.setAttribute('aria-hidden','true');b.append(p,mk('span',undefined,s.name));b.onclick=()=>{setToySong(id);preview(id);const st=$('#dance-status');if(st)st.textContent=`‘${s.name}’에 맞춰 춤춰요! ‘춤추기’를 누르면 노래가 나와요.`};row.append(b)});
+ const mute=mk('button','quiet song-toggle','🔈 노래 끄기');mute.type='button';mute.setAttribute('aria-pressed','false');mute.onclick=()=>{window.songOn=!window.songOn;mute.textContent=window.songOn?'🔈 노래 끄기':'🔇 노래 켜기';mute.setAttribute('aria-pressed',String(!window.songOn))};
+ box.append(row,mk('p','hint','노래를 누르면 앞부분을 들려줘요. 춤을 시작하면 동작 하나에 노래 한 마디씩 나와요.'),mute);kind.after(box);setToySong('star')}
 
 /* ── 관찰 탐정: 무엇을 볼까요? 실제 사진으로 ── */
 const PHOTOS={
