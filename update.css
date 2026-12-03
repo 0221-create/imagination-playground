@@ -1,0 +1,41 @@
+/* 네 개의 탭, 그림 고르기 카드, 만화 친구 만들기 */
+.hero,.journey{display:none!important}
+html{scroll-padding-top:190px}
+header{flex-wrap:wrap;row-gap:12px;padding-bottom:12px}
+header nav:not(.topic-tabs) a{padding:6px 12px;border-radius:12px}header nav:not(.topic-tabs) a.active{background:#efefff;color:#494fba}
+.topic-tabs{order:5;width:100%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.topic-tab{display:flex;gap:10px;align-items:center;padding:10px 14px;border-radius:18px;border:2px solid #e3e5f3;background:#fff;color:#292d50;transition:transform .15s,box-shadow .15s,background .15s;min-height:62px}
+.topic-tab:hover{transform:translateY(-2px)}
+.tab-icon{display:grid;place-items:center;flex:none;width:42px;height:42px;border-radius:14px;font-size:24px;background:#f3f3fa}
+.tab-text{display:flex;flex-direction:column;line-height:1.25;min-width:0}.tab-text b{font-size:17px}.tab-text small{font-size:12px;color:#636781;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.t0 .tab-icon{background:#fff1c9;color:#b7791f}.t1 .tab-icon{background:#d8f5e8;color:#23815a}.t2 .tab-icon{background:#dcebff;color:#3755ad}.t3 .tab-icon{background:#ffe1e6;color:#b23a5a}
+.topic-tab[aria-selected=true]{box-shadow:0 5px 0 #d9dcf1;transform:translateY(-2px)}
+.t0[aria-selected=true]{background:#fff6dc;border-color:#f0b94a}.t1[aria-selected=true]{background:#e9faf2;border-color:#4fb889}.t2[aria-selected=true]{background:#ebf3ff;border-color:#6a8ee0}.t3[aria-selected=true]{background:#fff0f3;border-color:#e57c97}
+.student-bar{margin-top:22px}
+main>section{padding-top:35px}
+.tab-enter{animation:tabIn .35s ease}@keyframes tabIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.tool-note{font-size:13px;margin:0}
+/* 그림 고르기 카드 */
+.pic-choices{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:10px}
+.choices .pic-card,.pic-card{flex-direction:column;gap:4px;padding:8px 6px 10px;background:#fff;border:2px solid #dde1f1;color:#292d50;font-size:14px;line-height:1.3;min-height:0;border-radius:16px}
+.pic-card .pic{font-size:46px;line-height:1.15;font-family:'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif}
+.pic-card canvas{display:block;width:100%;height:auto;border-radius:12px}
+.choices .pic-card[aria-pressed=true]{background:#efefff;color:#292d50;border-color:#494fba;box-shadow:0 0 0 3px #494fba33}
+.choices .pic-card[aria-pressed=true]::after{content:'✓ 골랐어요';font-size:12px;color:#494fba}
+.part-row .pic-choices button{font-size:14px;min-height:0;padding:8px 6px}
+.bg-choices{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
+/* 만화 친구 */
+.cartoon-layout{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(280px,1fr);gap:22px;padding:26px}
+.cartoon-stage canvas{display:block;width:100%;height:auto;border-radius:20px;border:2px solid #c4cbe4}
+.cartoon-stage{position:sticky;top:200px;align-self:start}
+.cartoon-play{margin-top:14px}
+.cartoon-tools{display:flex;flex-direction:column;gap:12px}.cartoon-tools h3{margin:6px 0 0;font-size:18px}.cartoon-tools p{font-size:14px;margin:0}
+#cartoon-actions button{font-size:15px;padding:9px 13px}
+/* QR 하나 */
+.qr-grid.single-qr{grid-template-columns:minmax(0,300px);justify-content:center}.qr-grid.single-qr .qr-card img{max-width:240px}.qr-grid.single-qr .qr-card h3{font-size:19px}
+#materials>h3{text-align:center;margin-top:35px}#materials>a.button{display:flex;width:max-content;margin:16px auto}
+#dance-palette button{font-size:15px;padding:9px 12px}
+@media(max-width:850px){html{scroll-padding-top:170px}.topic-tabs{gap:6px}.topic-tab{flex-direction:column;gap:3px;padding:8px 4px;text-align:center;min-height:0}.tab-text small{display:none}.tab-text b{font-size:14px;white-space:nowrap}.tab-icon{width:34px;height:34px;font-size:20px}.cartoon-layout{grid-template-columns:1fr;padding:14px}.cartoon-stage{position:static}}
+@media(max-width:380px){.tab-text b{font-size:12.5px}}
+@media(prefers-reduced-motion:reduce){.tab-enter{animation:none}}
+@media print{.topic-tabs{display:none}}
