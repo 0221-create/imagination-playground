@@ -1,6 +1,6 @@
 // 나의 상상 동물을 3D로: 고른 부품·색·크기·사는 곳이 그대로 입체 동물이 되어 움직여요.
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-import {OrbitControls} from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js';
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 
 const $=s=>document.querySelector(s);
 const preview=$('.animal-preview'),flat=$('#animal-canvas');
