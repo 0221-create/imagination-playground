@@ -353,3 +353,27 @@ html{scroll-padding-top:230px}
  html{scroll-padding-top:200px}
 }
 @media(prefers-reduced-motion:reduce){.sky-art *,.logo-word span,.brand-icon{animation:none!important}}
+
+/* ════ 첫 화면 문: 이름표 붙이고 들어가기 ════ */
+main>.student-bar::before{content:none!important}
+.gate-title{flex-basis:100%;margin:0 0 4px!important;font-family:var(--font-fun);font-size:19px;color:var(--ink)}
+.gate-title b{color:#e0517f;font-weight:400}
+body.is-home:not(.entered) .topic-tabs{display:none}
+header>.student-bar{order:5;width:min(700px,100%);margin:12px auto 0;padding:22px 26px;background:#fffdf5;border:4px solid var(--ink);border-radius:30px;box-shadow:0 9px 0 var(--ink),0 26px 34px -14px #1f2d5caa!important;transform:rotate(-1deg);animation:gateIn .5s cubic-bezier(.3,1.5,.5,1)}
+header>.student-bar .gate-title{font-size:clamp(20px,2.3vw,27px);text-align:center}
+header>.student-bar label{font-size:19px}
+header>.student-bar input{font-size:20px;padding:12px 14px;border-width:3px}
+header>.student-bar #save-profile{font-size:21px;padding:12px 22px;--c:#ff7aa8;--c-dark:#e0517f;--c-text:#fff}
+header>.student-bar #profile-status{text-align:center;font-size:14px}
+@keyframes gateIn{from{opacity:0;transform:translateY(24px) rotate(-1deg) scale(.95)}to{opacity:1;transform:rotate(-1deg)}}
+body.entered main>.student-bar{display:none}
+header nav .me-badge,.me-badge{position:relative;z-index:2;font-family:var(--font-fun);font-size:17px;padding:7px 15px;border-radius:999px;background:#fffdf5;color:var(--ink);border:3px solid var(--ink);box-shadow:0 4px 0 var(--ink)}
+header nav .me-badge:hover{background:#ffe14d}
+header nav .me-badge[hidden]{display:none}
+.change-tag{order:5;margin:4px auto 14px;font-size:15px!important}
+body.is-home .change-tag{display:inline-flex}
+.tabs-pop{animation:tabsPop .6s cubic-bezier(.3,1.6,.5,1)}
+@keyframes tabsPop{from{opacity:0;transform:scale(.8) translateY(30px)}to{opacity:1;transform:none}}
+body.is-home:not(.entered) header{min-height:min(84vh,720px)}
+@media(max-width:850px){header>.student-bar{padding:16px;transform:none}.me-badge{font-size:15px;padding:5px 11px}}
+@media(prefers-reduced-motion:reduce){header>.student-bar,.tabs-pop{animation:none}}
