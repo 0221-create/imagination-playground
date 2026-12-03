@@ -267,3 +267,57 @@ button:active,.button:active{transform:translateY(5px);box-shadow:0 1px 0 var(--
 .drag-hint{position:absolute;left:12px;bottom:8px;margin:0;font-family:var(--font-fun);font-size:14px;color:var(--ink);background:#ffffffd9;border-radius:999px;padding:3px 12px;pointer-events:none}
 .moves3d{margin:14px 0 4px;gap:8px}
 .moves3d button{font-size:15px;padding:8px 12px;min-height:44px}
+
+/* ════ 상단: 하늘 위 상상 놀이터 ════ */
+header{min-height:340px;align-content:space-between;background:#7fd0ff;transition:min-height .35s ease;overflow:hidden;box-shadow:0 8px 0 #2f9fe855,0 16px 30px -12px #1f2d5c66}
+header::before,header::after{content:none!important}
+.sky-art{position:absolute;inset:0;z-index:0;pointer-events:none;transition:opacity .35s}
+.sky-art svg{width:100%;height:100%;display:block}
+header>*:not(.sky-art){position:relative;z-index:2}
+.topic-tabs::before{border-top-color:#fff}
+/* 로고: 글자마다 다른 색, 통통 튀어요 */
+.brand{font-size:clamp(30px,3.6vw,46px);-webkit-text-stroke:0;text-shadow:none;gap:12px;background:#fffdf5;border:4px solid var(--ink);border-radius:26px;padding:4px 22px 8px 10px;box-shadow:0 7px 0 var(--ink),0 18px 24px -10px #1f2d5c88;transform:rotate(-2deg)}
+.brand::after{content:'';position:absolute;left:24px;right:24px;bottom:-30px;height:24px;border-left:6px solid var(--ink);border-right:6px solid var(--ink);z-index:-1}
+.brand-icon{width:58px;height:58px;font-size:30px;animation:spin-slow 12s linear infinite}
+.logo-word{display:inline-flex;align-items:baseline}
+.logo-word span{display:inline-block;color:var(--lc,#fff);-webkit-text-stroke:7px var(--ink);paint-order:stroke fill;text-shadow:0 4px 0 var(--ink),0 9px 12px #1f2d5c55;animation:hop 2.6s cubic-bezier(.3,1.6,.5,1) infinite;animation-delay:var(--ld)}
+.logo-word .sp{width:.32em}
+@keyframes hop{0%,70%,100%{transform:none}80%{transform:translateY(-8px) rotate(-4deg)}90%{transform:translateY(0) scale(1.05,.95)}}
+@keyframes spin-slow{to{transform:rotate(360deg)}}
+/* 하늘 속 움직임 */
+.sky-art .rays{transform-box:fill-box;transform-origin:center;animation:spin-slow 30s linear infinite}
+.sky-art .drift{animation:drift 40s linear infinite}.sky-art .d2{animation-duration:55s;animation-delay:-20s}.sky-art .d3{animation-duration:48s;animation-delay:-35s}
+@keyframes drift{from{transform:translateX(-260px)}to{transform:translateX(1700px)}}
+.sky-art .swing{transform-box:view-box;animation:swing 3.2s ease-in-out infinite}
+@keyframes swing{0%,100%{transform:rotate(14deg)}50%{transform:rotate(-14deg)}}
+.sky-art .balloon{animation:bob 5s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translate(1010px,40px)}50%{transform:translate(1022px,22px)}}
+.sky-art .wheel{animation:spin-slow 18s linear infinite}
+.sky-art .cab{animation:spin-slow 18s linear infinite reverse;transform-box:fill-box;transform-origin:50% 0}
+.sky-art .plane{animation:fly 14s linear infinite}
+@keyframes fly{0%{transform:translate(-160px,120px) rotate(-6deg)}50%{transform:translate(800px,70px) rotate(4deg)}100%{transform:translate(1760px,110px) rotate(-4deg)}}
+.sky-art .kite{transform-box:fill-box;transform-origin:50% 0;animation:kite 4s ease-in-out infinite}
+@keyframes kite{0%,100%{transform:translate(300px,150px) rotate(-8deg)}50%{transform:translate(310px,140px) rotate(8deg)}}
+.sky-art .float{transform-box:fill-box;transform-origin:center;animation:floaty 6s ease-in-out infinite}.sky-art .f2{animation-delay:-2s}.sky-art .f3{animation-delay:-4s}
+@keyframes floaty{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-16px) rotate(20deg)}}
+.sky-art .twinkle use{transform-box:fill-box;transform-origin:center;animation:twinkle 2.4s ease-in-out infinite}
+.sky-art .twinkle use:nth-child(2){animation-delay:-.6s}.sky-art .twinkle use:nth-child(3){animation-delay:-1.2s}.sky-art .twinkle use:nth-child(4){animation-delay:-1.8s}
+@keyframes twinkle{0%,100%{opacity:.2}50%{opacity:1}}
+.sky-art .bb{animation:rise 6s ease-in infinite}.sky-art .b2{animation-delay:-1.5s}.sky-art .b3{animation-delay:-3s}.sky-art .b4{animation-delay:-4.5s}
+@keyframes rise{0%{transform:translateY(0);opacity:0}15%{opacity:1}100%{transform:translateY(-260px);opacity:0}}
+/* 내려가면 작게 */
+header.compact{min-height:0}
+header.compact .sky-art{opacity:.55}
+header.compact .brand{font-size:24px;padding:2px 14px 4px 6px;border-width:3px;box-shadow:0 4px 0 var(--ink)}
+header.compact .brand::after{display:none}
+header.compact .brand-icon{width:42px;height:42px;font-size:22px}
+header.compact .logo-word span{-webkit-text-stroke:5px var(--ink);text-shadow:0 3px 0 var(--ink);animation:none}
+html{scroll-padding-top:220px}
+@media(max-width:850px){
+ header{min-height:300px}
+ .brand{font-size:25px;gap:8px;padding:2px 14px 5px 6px;border-width:3px}.brand-icon{width:42px;height:42px;font-size:22px}
+ .logo-word span{-webkit-text-stroke:5px var(--ink);text-shadow:0 3px 0 var(--ink)}
+ header.compact .brand{font-size:21px}
+ html{scroll-padding-top:200px}
+}
+@media(prefers-reduced-motion:reduce){.sky-art *,.logo-word span,.brand-icon{animation:none!important}}
