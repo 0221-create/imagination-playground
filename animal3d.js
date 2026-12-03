@@ -17,8 +17,8 @@ let renderer;
 try{renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});}catch(e){wrap.remove();throw e}
 renderer.setPixelRatio(Math.min(2,devicePixelRatio));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 const scene=new THREE.Scene();
-const camera=new THREE.PerspectiveCamera(36,4/3,.1,100);camera.position.set(4.2,3.4,7.4);
-const controls=new OrbitControls(camera,cv);controls.target.set(0,1.5,0);controls.enableDamping=true;controls.enablePan=false;controls.minDistance=5;controls.maxDistance=12;controls.maxPolarAngle=Math.PI*.49;controls.update();
+const camera=new THREE.PerspectiveCamera(36,4/3,.1,100);camera.position.set(5.2,3.9,9.4);
+const controls=new OrbitControls(camera,cv);controls.target.set(0,1.7,0);controls.enableDamping=true;controls.enablePan=false;controls.minDistance=5;controls.maxDistance=15;controls.maxPolarAngle=Math.PI*.49;controls.update();
 scene.add(new THREE.HemisphereLight(0xffffff,0x9fb4d8,1.35));
 const sun=new THREE.DirectionalLight(0xffffff,1.6);sun.position.set(4,8,5);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-5;sun.shadow.camera.right=5;sun.shadow.camera.top=5;sun.shadow.camera.bottom=-5;scene.add(sun);
 // 만화 느낌 음영
@@ -57,7 +57,7 @@ function buildPet(a){
  const fr=a.friend&&a.friend!=='none'?FRIEND[a.friend]:null;
  const CC=(typeof CHAR_COLORS!=='undefined'&&fr)?CHAR_COLORS[a.friend]:null;
  const col=CC?CC.body:a.color,belly=CC?CC.belly:'#ffffff';
- const P={body:fr?fr.body:a.body,ears:fr?fr.ears:a.ears,legs:fr?fr.legs:a.legs,tail:fr?(fr.tail==='none'?'none':fr.tail):a.tail,wings:a.wings};
+ const P={body:fr?fr.body:a.body,ears:fr?fr.ears:a.ears,legs:fr?fr.legs:a.legs,tail:a.tail,wings:a.wings};
  const legH=P.legs==='long'?1.0:0;
  const body=new THREE.Group();body.position.y=legH;pet.add(body);rig.body=body;
  // 몸통
