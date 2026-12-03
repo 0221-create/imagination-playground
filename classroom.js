@@ -91,7 +91,7 @@ function go(view,init){if(['menu','create','review'].includes(view)&&!teacherAcc
  const v=q(`.room-view[data-view="${view}"]`);v.classList.remove('view-enter');void v.offsetWidth;v.classList.add('view-enter');
  if(view==='student')myStatus();if(view==='gallery')exhibit();if(view==='menu')loadMyRooms();
  if(init)return;const t=v.querySelector('h3,.door');if(t&&view!=='hub'){t.setAttribute('tabindex','-1');t.focus({preventScroll:true})}
- window.scrollTo({top:0,behavior:'instant'})}
+ section.querySelector('.section-title').scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}
 section.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)go(b.dataset.go)});
 window.classroomGo=go;
 
