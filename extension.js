@@ -13,7 +13,7 @@ function saveJSON(data,name){saveBlob(new Blob([JSON.stringify(data)],{type:'app
 function pngBlob(data){const raw=atob(data.split(',')[1]);return new Blob([Uint8Array.from(raw,ch=>ch.charCodeAt(0))],{type:'image/png'})}
 function qrImage(url){const q=qrcode(0,'M');q.addData(url);q.make();const n=q.getModuleCount(),c=document.createElement('canvas');c.width=c.height=(n+8)*6;const ctx=c.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,c.width,c.height);ctx.fillStyle='#17192d';for(let r=0;r<n;r++)for(let col=0;col<n;col++)if(q.isDark(r,col))ctx.fillRect((col+4)*6,(r+4)*6,6,6);const img=new Image();img.src=c.toDataURL('image/png');img.alt='바로가기 QR코드';return img}
 function qrBlock(url,title){const wrap=element('div',undefined,'qr-card');wrap.append(element('h3',title));try{const img=qrImage(url);wrap.append(img);const a=element('a','QR 그림 받기');a.href=URL.createObjectURL(pngBlob(img.src));a.download='imagination-qr.png';wrap.append(a)}catch{wrap.append(element('p','QR을 불러오지 못했어요. 아래 주소를 이용해 주세요.'))}const link=element('a','수업 열기');link.href=url;wrap.append(link);return wrap}
-$('nav').innerHTML='<a href="#portfolio">🗂 내 작품함</a><a href="#classroom">🏫 우리 반</a><a href="#materials">📄 활동지·QR</a>';
+$('nav').innerHTML='<a href="#portfolio">🗂 내 작품함</a><a href="#classroom">🏫 우리 반</a><a href="#materials">📄 활동지·QR</a><a class="to-two" href="play2.html">🫧 상상 놀이터 2</a>';
 $('.hero h1').innerHTML='상상이 톡!<br><em>내 손에서 살아나요.</em>';
 $('.hero p').innerHTML='모양이 친구가 되고, 장난감이 춤을 춰요.<br>보고, 만들고, 함께 나누는 네 가지 상상 여행!';
 $('.hero-actions').innerHTML='<a class="button" href="#shapes">상상 여행 시작</a><a class="button secondary" href="#portfolio">내 작품 보러 가기</a>';
