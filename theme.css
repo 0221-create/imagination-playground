@@ -472,3 +472,6 @@ header nav:not(.topic-tabs){flex-wrap:wrap;row-gap:6px}
 @media(max-width:850px){.teacher-chip{position:static;margin-top:8px}.room-doors.pair{grid-template-columns:1fr}}
 @media(max-width:900px){#classroom .room-doors{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:480px){#classroom .room-doors{grid-template-columns:1fr}}
+
+/* 상상 놀이터 2로 가는 문 */
+header nav:not(.topic-tabs) a.to-two{background:linear-gradient(135deg,#c9f3ff,#ffc2e2 60%,#fff3a8);border:3px solid var(--ink);box-shadow:0 4px 0 var(--ink)}

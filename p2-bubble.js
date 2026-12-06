@@ -1,0 +1,86 @@
+'use strict';
+// 1. 비눗방울이 그림이 된다면: 방울 그림 그리기 + 방울 속 그림 찾기
+(()=>{
+const {$,rand,pick}=P2;
+// ════════ 방울 그림 그리기 ════════
+const cv=$('#bubble-canvas'),c=cv.getContext('2d'),W=cv.width,H=cv.height;
+const paper=document.createElement('canvas');paper.width=W;paper.height=H;const pc=paper.getContext('2d');
+const COLORS=[['#ff5c8a','분홍'],['#ff9f1c','주황'],['#ffd23f','노랑'],['#2ec4b6','초록'],['#3a86ff','파랑'],['#8f5cff','보라'],['rainbow','무지개']];
+const TOOLS=[['bubble','🫧 방울'],['eyes','👀 눈'],['mouth','👄 입'],['stem','🌿 줄기'],['legs','🦵 다리'],['sparkle','✨ 반짝']];
+const NAMES=[['flower','🌸 꽃밭'],['sea','🐟 바닷속'],['monster','👾 방울 괴물'],['sky','🎈 풍선 하늘'],['space','🪐 우주'],['family','👨‍👩‍👧 우리 가족']];
+const st={col:'#ff5c8a',tool:'bubble',name:''};
+const RB=['#ff5c8a','#ff9f1c','#ffd23f','#2ec4b6','#3a86ff','#8f5cff'];
+const colOf=()=>st.col==='rainbow'?pick(RB):st.col;
+P2.chips($('#bubble-colors'),COLORS.map(([k,n])=>[k,n,k==='rainbow'?'conic-gradient(#ff5c8a,#ffd23f,#2ec4b6,#3a86ff,#8f5cff,#ff5c8a)':k]),()=>st.col,v=>{st.col=v;if(st.tool!=='bubble'&&st.tool!=='sparkle'){st.tool='bubble';syncTool()}P2.tone(660,.08)});
+const syncTool=P2.chips($('#bubble-tools'),TOOLS,()=>st.tool,v=>{st.tool=v;P2.tone(520,.08);status(v==='bubble'?'꾹 누르면 방울이 커져요. 떠다니는 방울을 톡!':'방울 자국 위를 눌러 '+TOOLS.find(t=>t[0]===v)[1].slice(2)+' 도장을 찍어요.')});
+P2.chips($('#bubble-names'),NAMES,()=>st.name,v=>{st.name=v;const n=NAMES.find(x=>x[0]===v)[1].slice(2).trim();status(`내 그림은 ‘${n}’이에요!`);P2.say(`내 그림은 ${n}이에요`)});
+const status=t=>$('#bubble-status').textContent=t;
+function clearPaper(){pc.fillStyle='#fffdf7';pc.fillRect(0,0,W,H);pc.strokeStyle='#e9e3ff';pc.lineWidth=1;for(let y=40;y<H;y+=40){pc.beginPath();pc.moveTo(0,y);pc.lineTo(W,y);pc.stroke()}}
+clearPaper();
+const bubbles=[],parts=[];let grow=null;
+function splat(b){const {x,y,r,col}=b;pc.save();
+ // 물감 자국: 가운데는 옅고, 테두리는 진하게, 둘레에 작은 물방울
+ let g=pc.createRadialGradient(x,y,r*.1,x,y,r);g.addColorStop(0,col+'33');g.addColorStop(.75,col+'66');g.addColorStop(.93,col+'cc');g.addColorStop(1,col+'00');pc.fillStyle=g;pc.beginPath();
+ for(let i=0;i<=36;i++){const a=i/36*Math.PI*2,rr=r*(1+Math.sin(a*5+r)*.04);pc.lineTo(x+Math.cos(a)*rr,y+Math.sin(a)*rr)}pc.fill();
+ pc.strokeStyle=col+'aa';pc.lineWidth=2;pc.beginPath();pc.arc(x,y,r*.92,0,Math.PI*2);pc.stroke();
+ pc.globalAlpha=.6;pc.strokeStyle='#ffffff';pc.lineWidth=3;pc.beginPath();pc.arc(x-r*.2,y-r*.25,r*.45,3.6,4.6);pc.stroke();pc.globalAlpha=1;
+ pc.fillStyle=col+'bb';const n=Math.round(4+r/12);for(let i=0;i<n;i++){const a=rand(0,Math.PI*2),d=r*rand(1.05,1.5);pc.beginPath();pc.arc(x+Math.cos(a)*d,y+Math.sin(a)*d,rand(2,r/9),0,Math.PI*2);pc.fill()}
+ pc.restore()}
+function stamp(x,y){const t=st.tool,k=pc;k.save();k.lineCap='round';k.lineJoin='round';
+ if(t==='eyes'){for(const s of[-1,1]){k.fillStyle='#fff';k.strokeStyle='#2b2463';k.lineWidth=4;k.beginPath();k.arc(x+s*22,y,16,0,Math.PI*2);k.fill();k.stroke();k.fillStyle='#2b2463';k.beginPath();k.arc(x+s*22+3,y+3,7,0,Math.PI*2);k.fill();k.fillStyle='#fff';k.beginPath();k.arc(x+s*22+5,y,2.5,0,Math.PI*2);k.fill()}}
+ else if(t==='mouth'){k.strokeStyle='#2b2463';k.lineWidth=6;k.fillStyle='#ff6b8b';k.beginPath();k.arc(x,y-6,22,.15*Math.PI,.85*Math.PI);k.closePath();k.fill();k.stroke()}
+ else if(t==='stem'){k.strokeStyle='#2a9d5c';k.lineWidth=9;k.beginPath();k.moveTo(x,y);k.quadraticCurveTo(x+16,y+70,x,y+140);k.stroke();k.fillStyle='#43c57a';for(const s of[-1,1]){k.beginPath();k.ellipse(x+s*24,y+80,26,11,s*.5,0,Math.PI*2);k.fill()}}
+ else if(t==='legs'){k.strokeStyle='#2b2463';k.lineWidth=7;for(const s of[-1,1]){k.beginPath();k.moveTo(x+s*18,y);k.lineTo(x+s*24,y+52);k.lineTo(x+s*40,y+54);k.stroke()}}
+ else if(t==='sparkle'){k.fillStyle=colOf();for(let i=0;i<5;i++){P2.star(k,x+rand(-40,40),y+rand(-40,40),rand(8,16),rand(3,6),4)}}
+ k.restore();P2.tone(700,.07,'triangle')}
+cv.addEventListener('pointerdown',e=>{e.preventDefault();cv.setPointerCapture?.(e.pointerId);const p=P2.point(cv,e);
+ for(let i=bubbles.length-1;i>=0;i--){const b=bubbles[i];if(Math.hypot(p.x-b.x,p.y-b.y)<b.r+8){popBubble(i);return}}
+ if(st.tool==='bubble'){grow={x:p.x,y:p.y,r:14,col:colOf(),t0:performance.now()};P2.tone(300,.4,'sine',.03,0,600)}else stamp(p.x,p.y)});
+cv.addEventListener('pointermove',e=>{if(grow){const p=P2.point(cv,e);grow.x=p.x;grow.y=p.y}});
+const release=()=>{if(!grow)return;const b=grow;grow=null;bubbles.push({...b,vx:rand(-.6,.6),vy:-rand(.5,1.1),ph:rand(0,9),age:0,life:rand(6,10)});P2.tone(520,.1,'sine',.04,0,780)};
+cv.addEventListener('pointerup',release);cv.addEventListener('pointercancel',release);
+function popBubble(i){const b=bubbles.splice(i,1)[0];splat(b);P2.pop();P2.burst(parts,b.x,b.y,14,[b.col,'#fff','#ffd23f'])}
+$('#bubble-blow').onclick=()=>{for(let i=0;i<6;i++){const col=colOf();bubbles.push({x:90+rand(-10,10),y:H-90,r:rand(22,60),col,vx:rand(1.6,4),vy:-rand(1,2.4),ph:rand(0,9),age:0,life:rand(5,9)})}P2.tone(200,.5,'sine',.05,0,500);status('방울이 날아가요! 톡톡 터뜨려 봐요.')};
+$('#bubble-clear').onclick=()=>{clearPaper();bubbles.length=0;status('새 도화지예요. 방울을 불어 봐요!')};
+$('#bubble-save').onclick=()=>{const out=document.createElement('canvas');out.width=W;out.height=H;out.getContext('2d').drawImage(paper,0,0);const n=st.name?NAMES.find(x=>x[0]===st.name)[1]:'🫧 비눗방울 그림';P2.save(out,'bubble-picture.png',n);P2.addStar();status('그림을 저장했어요. 별 하나 받았어요! ⭐')};
+function wand(t){// 왼쪽 아래 방울 부는 막대
+ c.save();c.translate(90,H-90);c.rotate(-.5+Math.sin(t*2)*.05);c.strokeStyle='#8f5cff';c.lineWidth=10;c.lineCap='round';c.beginPath();c.moveTo(0,22);c.lineTo(0,110);c.stroke();c.strokeStyle='#ffd23f';c.lineWidth=7;c.beginPath();c.arc(0,0,22,0,Math.PI*2);c.stroke();c.restore()}
+P2.loop('bubble','paint',(t,dt)=>{c.drawImage(paper,0,0);wand(t);
+ for(let i=bubbles.length-1;i>=0;i--){const b=bubbles[i];b.age+=dt;b.x+=(b.vx+Math.sin(t*1.3+b.ph)*.5)*dt*60;b.y+=b.vy*dt*60;b.vx*=.995;b.vy=Math.max(b.vy*.995,-1.2);
+  if(b.x<b.r||b.x>W-b.r)b.vx*=-1;b.x=Math.max(b.r,Math.min(W-b.r,b.x));if(b.y<b.r){b.y=b.r;b.vy=Math.abs(b.vy)*.3}
+  if(b.age>b.life){popBubble(i);continue}P2.bubble(c,b.x,b.y,b.r,b.col,t*3+b.ph)}
+ if(grow){grow.r=Math.min(95,14+(performance.now()-grow.t0)/14);P2.bubble(c,grow.x,grow.y,grow.r,grow.col,t*6)}
+ P2.drawParts(c,parts,dt)});
+
+// ════════ 방울 속 그림 찾기 ════════
+const fv=$('#find-canvas'),f=fv.getContext('2d'),FW=fv.width,FH=fv.height;
+const ITEMS=[['🐟','물고기'],['🌸','꽃'],['⭐','별'],['🍎','사과'],['🐱','고양이'],['🚗','자동차'],['🎈','풍선'],['🦋','나비'],['🍦','아이스크림'],['🐶','강아지']];
+const game={on:false,round:0,target:null,need:3,got:0,bs:[],parts:[],album:[],spawn:0,msg:'',msgT:0,miss:0};
+const fstat=t=>$('#find-status').textContent=t;
+function josa(w,a,b){const ch=w.charCodeAt(w.length-1)-44032;return w+(ch>=0&&ch<11172&&ch%28?a:b)}
+function newRound(){game.round++;game.got=0;game.bs=[];game.target=pick(ITEMS.filter(i=>i!==game.target));game.need=game.round+2;game.spawn=0;
+ const m=`${josa(game.target[1],'이','가')} 든 방울을 ${game.need}개 터뜨려요!`;fstat(`${game.round}판: ${m}`);P2.say(m);game.msg=`${game.target[0]} ${m}`;game.msgT=3}
+$('#find-start').onclick=e=>{e.currentTarget.hidden=true;Object.assign(game,{on:true,round:0,album:[],miss:0,target:null});newRound()};
+fv.addEventListener('pointerdown',e=>{if(!game.on)return;const p=P2.point(fv,e);
+ for(let i=game.bs.length-1;i>=0;i--){const b=game.bs[i];if(Math.hypot(p.x-(b.cx??b.x),p.y-b.y)<b.r+12){
+  if(b.item===game.target){game.bs.splice(i,1);P2.pop();P2.burst(game.parts,b.x,b.y,20);game.got++;game.album.push({e:b.item[0],x:b.cx??b.x,y:b.y,t:0});
+   if(game.got>=game.need){P2.chime();P2.addStar();if(game.round>=3){game.on=false;game.bs.length=0;P2.fanfare();const m=`와! 그림 ${game.album.length}개를 모았어요. 별 세 개!`;fstat(m);P2.say(m);game.msg='🎉 방울 그림 앨범 완성!';game.msgT=99;$('#find-start').hidden=false;$('#find-start').textContent='▶ 다시 하기'}else setTimeout(newRound,900)}
+   else fstat(`좋아요! ${game.got}/${game.need}`)}
+  else{b.shake=.5;game.miss++;P2.oops();fstat(`그건 ${b.item[1]} 방울이에요. ${josa(game.target[1],'을','를')} 찾아요!`)}return}}});
+function drawFindBG(t){const g=f.createLinearGradient(0,0,0,FH);g.addColorStop(0,'#cfe9ff');g.addColorStop(1,'#f4ecff');f.fillStyle=g;f.fillRect(0,0,FW,FH);
+ for(let i=0;i<4;i++){const x=((t*12+i*290)%(FW+200))-100;f.fillStyle='#ffffffcc';f.beginPath();f.ellipse(x,70+i%2*50,60,22,0,0,Math.PI*2);f.ellipse(x+40,58+i%2*50,38,24,0,0,Math.PI*2);f.fill()}
+ f.fillStyle='#ffffffcc';P2.round(f,0,FH-96,FW,96,0);f.fill();f.strokeStyle='#d8ccff';f.lineWidth=3;f.beginPath();f.moveTo(0,FH-96);f.lineTo(FW,FH-96);f.stroke();P2.text(f,'내 앨범',60,FH-48,24,'#8f5cff',null)}
+P2.loop('bubble','find',(t,dt)=>{drawFindBG(t);
+ if(game.on){game.spawn-=dt;if(game.spawn<=0){game.spawn=Math.max(.45,1-game.round*.15);const tgt=Math.random()<.4;const item=tgt?game.target:pick(ITEMS.filter(i=>i!==game.target));const r=rand(44,58);game.bs.push({x:rand(r,FW-r),y:FH-96+r,r,item,vy:rand(1.1,1.6)+game.round*.35,ph:rand(0,9),tint:pick(['#9be7ff','#ffc2e2','#c9b8ff','#b8ffe4']),shake:0})}}
+ for(let i=game.bs.length-1;i>=0;i--){const b=game.bs[i];b.y-=b.vy*dt*60;b.shake=Math.max(0,b.shake-dt);const sx=b.shake?Math.sin(t*60)*8*b.shake:0;const x=b.x+Math.sin(t*1.5+b.ph)*14+sx;b.cx=x;
+  if(b.y<-b.r){game.bs.splice(i,1);continue}P2.bubble(f,x,b.y,b.r,b.tint,t*3+b.ph);P2.emoji(f,b.item[0],x,b.y+2,b.r*1.05);b.x=b.x}
+ // 앨범으로 날아가는 그림
+ game.album.forEach((a,i)=>{a.t=Math.min(1,a.t+dt*1.6);const tx=150+i*58,ty=FH-48;const x=a.x+(tx-a.x)*a.t,y=a.y+(ty-a.y)*a.t-Math.sin(a.t*Math.PI)*80;P2.emoji(f,a.e,x,y,a.t<1?60:44)});
+ P2.drawParts(f,game.parts,dt);
+ if(game.on&&game.target){f.fillStyle='#ffffffee';P2.round(f,FW/2-200,14,400,64,32);f.fill();f.strokeStyle='#2b2463';f.lineWidth=4;f.stroke();P2.emoji(f,game.target[0],FW/2-150,47,40);P2.text(f,`찾을 그림 ${game.got}/${game.need}`,FW/2+30,47,32,'#2b2463',null)}
+ if(game.msgT>0){game.msgT-=dt;f.globalAlpha=Math.min(1,game.msgT);P2.text(f,game.msg,FW/2,FH/2-20,46,'#8f5cff');f.globalAlpha=1}
+ if(!game.on&&!game.album.length){P2.bubble(f,FW/2-150,FH/2-30,70,'#ffc2e2',t*2);P2.emoji(f,'🐟',FW/2-150,FH/2-28,70);P2.bubble(f,FW/2+150,FH/2-60,56,'#9be7ff',t*2+2);P2.emoji(f,'🌸',FW/2+150,FH/2-58,56)}});
+// 처음 화면 문 그림
+P2.thumbs.bubble=(k,t)=>{k.fillStyle='#fdeaff';k.fillRect(0,0,360,220);[['#ff5c8a',80,140,46],['#3a86ff',190,120,38],['#ffd23f',280,150,30]].forEach(([col,x,y,r])=>{k.fillStyle=col+'55';k.beginPath();k.arc(x,y,r,0,Math.PI*2);k.fill();k.strokeStyle=col;k.lineWidth=3;k.stroke()});
+ k.fillStyle='#2b2463';[[66,134],[94,134]].forEach(([x,y])=>{k.beginPath();k.arc(x,y,5,0,Math.PI*2);k.fill()});P2.bubble(k,120,60+Math.sin(t*2)*8,34,'#c9b8ff',t*3);P2.bubble(k,250,50+Math.sin(t*2+1)*8,26,'#9be7ff',t*3+1);P2.bubble(k,310,80+Math.sin(t*2+2)*6,18,'#ffc2e2',t*3)};
+})();
