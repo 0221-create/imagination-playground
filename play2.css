@@ -95,3 +95,15 @@ main{max-width:1120px;margin:0 auto;padding:28px clamp(12px,3vw,32px) 40px}
 /* 놀이판이 화면 높이에 맞게 */
 .stage2{max-width:min(100%,calc((100vh - 120px)*1.6));margin-inline:auto}
 .panel2>.tools2,.panel2>.actions2,.panel2>.status2,.panel2>.found-bar{max-width:min(100%,calc((100vh - 120px)*1.6));margin-inline:auto}
+
+/* 선생님께 보내기 창 */
+.send2{border:5px solid var(--ink);border-radius:28px;padding:22px 26px;max-width:380px;width:92vw;box-shadow:0 10px 0 var(--ink);color:var(--ink)}
+.send2::backdrop{background:#2b246399}
+.send2 h3{margin:0 0 4px;font-size:26px}.send2 p{margin:0 0 12px}
+.send2 label{display:block;font-family:var(--fun);font-size:18px;margin:10px 0}
+.send2 input{display:block;width:100%;margin-top:4px;font:inherit;font-size:22px;padding:8px 12px;border:3px solid #d9d2f5;border-radius:14px}
+.send2 input:focus{border-color:var(--ink);outline:none}
+.send2-err{color:#d6336c;min-height:1em}
+.send2-act{display:flex;gap:10px;justify-content:flex-end}
+.send2-act button{font-size:20px;padding:8px 22px;border-radius:999px;border:3px solid var(--ink);background:var(--violet);color:#fff;box-shadow:0 4px 0 var(--ink);cursor:pointer}
+.send2-act button.ghost{background:#fff;color:var(--ink)}

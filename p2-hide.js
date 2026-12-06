@@ -63,13 +63,14 @@ function foundChip(host,ch){host.append(P2.el('span',{class:'found-chip'},P2.el(
 const seek=makeBoard($('#hide-canvas'));const LV=[['easy','🐣 쉬움 (친구 3)'],['mid','🐥 보통 (친구 4)'],['hard','🦉 어려움 (친구 5)']];let lv='easy';
 const status=t=>$('#hide-status').textContent=t;
 P2.chips($('#hide-level'),LV,()=>lv,v=>{lv=v;P2.tone(600,.08);ready()});
-function ready(){const n={easy:3,mid:4,hard:5}[lv];seek.peek={easy:20,mid:8,hard:-10}[lv];seek.hideRandom(n);seek.phase='idle';$('#hide-found').replaceChildren();$('#hide-start').hidden=false;$('#hide-start').textContent='▶ 열까지 세고 찾기';status(`친구 ${n}명이 숨으려고 해요. 시작을 누르면 술래가 열까지 세요.`)}
+function ready(){const n={easy:3,mid:4,hard:5}[lv];seek.peek={easy:20,mid:8,hard:-10}[lv];seek.hideRandom(n);seek.phase='idle';$('#hide-found').replaceChildren();$('#hide-send').hidden=true;$('#hide-start').hidden=false;$('#hide-start').textContent='▶ 열까지 세고 찾기';status(`친구 ${n}명이 숨으려고 해요. 시작을 누르면 술래가 열까지 세요.`)}
 $('#hide-start').onclick=e=>{e.currentTarget.hidden=true;seek.countdown(()=>status(lv==='hard'?'꼭꼭 숨었어요! 숨을 곳을 눌러 찾아요.':'귀나 머리가 살짝 보이나요? 숨을 곳을 눌러 찾아요.'))};
 seek.onFind=(s,ch)=>{foundChip($('#hide-found'),ch);status(`${s.name}에서 ${cname(ch)}를 찾았어요!`)};
-seek.onAll=()=>{P2.addStar({easy:1,mid:2,hard:3}[lv]);const t=`모두 찾았어요! ${seek.taps}번 만에 찾았어요.`;status(t);P2.say(t);$('#hide-start').hidden=false;$('#hide-start').textContent='▶ 한 번 더'};
+seek.onAll=()=>{$('#hide-send').hidden=false;P2.addStar({easy:1,mid:2,hard:3}[lv]);const t=`모두 찾았어요! ${seek.taps}번 만에 찾았어요.`;status(t);P2.say(t);$('#hide-start').hidden=false;$('#hide-start').textContent='▶ 한 번 더'};
 $('#hide-start').addEventListener('click',()=>{if(seek.phase==='done'||seek.phase==='seek')ready()},true);
 $('#hide-hint').onclick=()=>{if(seek.phase==='seek'){seek.hint();status('흔들리는 곳을 살펴봐요!')}};
 $('#hide-again').onclick=ready;
+$('#hide-send').onclick=()=>{const n=Object.keys(seek.hid).length;P2.submit({topic:'hide',kind:'seek',canvas:$('#hide-canvas'),title:`숨은 친구 ${n}명 찾기 (${seek.taps}번 만에)`,data:{level:lv,taps:seek.taps},status:$('#hide-status')})};
 ready();
 P2.loop('hide','seek',(t,dt)=>seek.draw(t,dt));
 

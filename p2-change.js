@@ -60,6 +60,7 @@ const syncs=[
 $('#wand-name').textContent='🪄 '+nameOf();
 $('#wand-random').onclick=()=>{st.thing=pick(THINGS)[0];st.color=pick(COLORS)[0];st.pattern=pick(PATTERNS)[0];st.stuff=pick(STUFF.slice(1))[0];st.size=pick(SIZES)[0];st.adds=P2.shuffle(ADDS.map(a=>a[0])).slice(0,1+Math.floor(Math.random()*2));syncs.forEach(s=>s());magic()};
 $('#wand-reset').onclick=()=>{Object.assign(st,{color:'base',pattern:'none',stuff:'none',size:'m',adds:[]});syncs.forEach(s=>s());magic()};
+$('#wand-send').onclick=()=>P2.submit({topic:'change',kind:'wand',canvas:cv,title:nameOf(),data:{change:{...st,adds:[...st.adds]}},status:$('#wand-status')});
 $('#wand-save').onclick=()=>{P2.save(cv,'magic-change.png','🪄 '+nameOf());P2.addStar()};
 function stage(k,t){const g=k.createRadialGradient(400,240,40,400,260,520);g.addColorStop(0,'#fff6fd');g.addColorStop(1,'#d9ccff');k.fillStyle=g;k.fillRect(0,0,W,H);
  k.fillStyle='#ffffff88';for(let i=0;i<24;i++){const a=i*.9+t*.2,r=200+(i%5)*40;P2.star(k,400+Math.cos(a)*r*1.4,250+Math.sin(a)*r*.6,5+i%3*3,2.4)}

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#2b2463"><meta name="description" content="초등 1학년 두근두근 상상 놀이터 2. 비눗방울 그림, 초능력, 숨바꼭질, 무엇이든 바꾸기 네 가지 상상 놀이와 게임."><title>두근두근 상상 놀이터 2</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&display=swap"><link rel="stylesheet" href="play2.css?v=1"></head>
+<html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#2b2463"><meta name="description" content="초등 1학년 두근두근 상상 놀이터 2. 비눗방울 그림, 초능력, 숨바꼭질, 무엇이든 바꾸기 네 가지 상상 놀이와 게임."><title>두근두근 상상 놀이터 2</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&display=swap"><link rel="stylesheet" href="play2.css?v=2"></head>
 <body data-route="home">
 <a class="skip" href="#main2">본문으로 건너뛰기</a>
 <header class="head2">
@@ -38,7 +38,7 @@
   <div class="tools2"><span class="tool-label">물감</span><div class="chips2" id="bubble-colors"></div></div>
   <div class="tools2"><span class="tool-label">도구</span><div class="chips2" id="bubble-tools"></div></div>
   <div class="tools2"><span class="tool-label">내 그림은</span><div class="chips2" id="bubble-names"></div></div>
-  <div class="actions2"><button type="button" id="bubble-blow">🌬️ 후~ 방울 불기</button><button type="button" id="bubble-save" class="ghost">💾 그림 저장</button><button type="button" id="bubble-clear" class="ghost">🧽 새 도화지</button></div>
+  <div class="actions2"><button type="button" id="bubble-blow">🌬️ 후~ 방울 불기</button><button type="button" id="bubble-send">📤 선생님께 보내기</button><button type="button" id="bubble-save" class="ghost">💾 그림 저장</button><button type="button" id="bubble-clear" class="ghost">🧽 새 도화지</button></div>
   <p class="status2" id="bubble-status" role="status">도화지를 꾹 누르면 방울이 커져요. 떠다니는 방울을 톡!</p>
  </div>
  <div class="panel2" data-panel="find" hidden>
@@ -60,7 +60,8 @@
   <div class="tools2"><span class="tool-label">망토</span><div class="chips2" id="hero-cape"></div></div>
   <div class="tools2"><span class="tool-label">표시</span><div class="chips2" id="hero-mark"></div></div>
   <div class="tools2"><span class="tool-label">가면</span><div class="chips2" id="hero-mask"></div></div>
-  <div class="actions2"><button type="button" id="hero-go">🌍 이 히어로로 미션 가기</button><button type="button" id="hero-save" class="ghost">💾 그림 저장</button><button type="button" id="hero-random" class="ghost">🎲 아무거나</button></div>
+  <div class="actions2"><button type="button" id="hero-go">🌍 이 히어로로 미션 가기</button><button type="button" id="hero-send" class="ghost">📤 선생님께 보내기</button><button type="button" id="hero-save" class="ghost">💾 그림 저장</button><button type="button" id="hero-random" class="ghost">🎲 아무거나</button></div>
+  <p class="status2" id="hero-status" role="status"></p>
  </div>
  <div class="panel2" data-panel="mission" hidden>
   <div class="stage2"><canvas id="mission-canvas" width="960" height="600" aria-label="세상을 바꿔요 미션. 도움이 필요한 곳을 눌러요."></canvas><button type="button" class="start2" id="mission-start">▶ 미션 시작</button></div>
@@ -79,7 +80,7 @@
   <div class="tools2"><span class="tool-label">단계</span><div class="chips2" id="hide-level"></div></div>
   <div class="stage2"><canvas id="hide-canvas" width="960" height="600" aria-label="숨바꼭질 놀이터. 숨을 곳을 눌러 친구를 찾아요."></canvas><button type="button" class="start2" id="hide-start">▶ 열까지 세고 찾기</button></div>
   <div class="found-bar" id="hide-found" aria-label="찾은 친구"></div>
-  <div class="actions2"><button type="button" id="hide-hint" class="ghost">💡 힌트</button><button type="button" id="hide-again" class="ghost">🔁 다시 숨기</button></div>
+  <div class="actions2"><button type="button" id="hide-hint" class="ghost">💡 힌트</button><button type="button" id="hide-again" class="ghost">🔁 다시 숨기</button><button type="button" id="hide-send" hidden>📤 찾은 결과 보내기</button></div>
   <p class="status2" id="hide-status" role="status">술래가 되어 숨은 친구를 찾아요.</p>
  </div>
  <div class="panel2" data-panel="pair" hidden>
@@ -105,7 +106,8 @@
   <div class="tools2"><span class="tool-label">재료</span><div class="chips2" id="wand-stuff"></div></div>
   <div class="tools2"><span class="tool-label">크기</span><div class="chips2" id="wand-size"></div></div>
   <div class="tools2"><span class="tool-label">붙이기</span><div class="chips2" id="wand-add"></div></div>
-  <div class="actions2"><button type="button" id="wand-random">🎲 마법봉 휘두르기</button><button type="button" id="wand-save" class="ghost">💾 그림 저장</button><button type="button" id="wand-reset" class="ghost">↩️ 처음 모습</button></div>
+  <div class="actions2"><button type="button" id="wand-random">🎲 마법봉 휘두르기</button><button type="button" id="wand-send">📤 선생님께 보내기</button><button type="button" id="wand-save" class="ghost">💾 그림 저장</button><button type="button" id="wand-reset" class="ghost">↩️ 처음 모습</button></div>
+  <p class="status2" id="wand-status" role="status"></p>
  </div>
  <div class="panel2" data-panel="spot" hidden>
   <div class="stage2"><canvas id="spot-canvas" width="960" height="600" aria-label="무엇이 바뀌었을까 게임. 잘 보고, 바뀐 칸을 눌러요."></canvas><button type="button" class="start2" id="spot-start">▶ 놀이 시작</button></div>
@@ -115,11 +117,11 @@
 </main>
 <footer class="foot2"><p>두근두근 상상 놀이터 2 · 초등 1학년 상상 놀이 · <a href="index.html">상상 놀이터 1로 가기</a></p></footer>
 
-<script src="voice.js?v=1"></script>
+<script src="config.js?v=20261203"></script><script src="voice.js?v=1"></script>
 <script src="cartoon-core.js?v=1"></script>
-<script src="p2-core.js?v=1"></script>
-<script src="p2-bubble.js?v=1"></script>
-<script src="p2-hero.js?v=1"></script>
-<script src="p2-hide.js?v=1"></script>
-<script src="p2-change.js?v=1"></script>
+<script src="p2-core.js?v=2"></script>
+<script src="p2-bubble.js?v=2"></script>
+<script src="p2-hero.js?v=2"></script>
+<script src="p2-hide.js?v=2"></script>
+<script src="p2-change.js?v=2"></script>
 </body></html>

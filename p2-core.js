@@ -104,3 +104,25 @@ requestAnimationFrame(frame);
 // ── 처음 화면 문 그림 ──
 P2.thumbs={};
 addEventListener('DOMContentLoaded',()=>{P2.$$('canvas[data-thumb]').forEach(cv=>{const f=P2.thumbs[cv.dataset.thumb];if(f)P2.loop('home',null,t=>f(cv.getContext('2d'),t))});go()});
+
+// ── 우리 반 선생님께 보내기 (상상 놀이터 1과 같은 반 코드·이름표·제출 열쇠를 써요) ──
+(()=>{const read=(k,f)=>{try{return JSON.parse(localStorage.getItem(k))??f}catch{return f}},put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}};
+ const dlg=P2.el('dialog',{class:'send2','aria-labelledby':'send2-h'});
+ dlg.innerHTML='<form method="dialog"><h3 id="send2-h">📤 선생님께 보내기</h3><p>우리 반 코드와 이름표를 확인해요.</p><label>반 코드 (숫자 6개)<input name="code" inputmode="numeric" maxlength="6" autocomplete="off" required pattern="\\d{6}"></label><label>번호<input name="num" inputmode="numeric" maxlength="2" required pattern="\\d{1,2}"></label><label>별명<input name="nick" maxlength="12" required></label><p class="send2-err" role="alert"></p><div class="send2-act"><button value="cancel" formnovalidate class="ghost" type="submit">취소</button><button value="ok" type="submit">보내기</button></div></form>';
+ document.body.append(dlg);const f=dlg.querySelector('form');
+ function ask(){return new Promise(res=>{const p=P2.who()||{};f.code.value=read('imagination-room','')||'';f.num.value=p.number||'';f.nick.value=p.nickname||'';f.querySelector('.send2-err').textContent='';dlg.returnValue='';dlg.showModal();
+  dlg.onclose=()=>{if(dlg.returnValue!=='ok')return res(null);const code=f.code.value.trim(),number=f.num.value.trim(),nickname=f.nick.value.trim();put('imagination-room',code);put('imagination-profile',{number,nickname});res({code,number,nickname})}})}
+ function preview(cv){let w=Math.min(720,cv.width),url='';for(let i=0;i<4;i++){const o=document.createElement('canvas');o.width=w;o.height=Math.round(cv.height*w/cv.width);const k=o.getContext('2d');k.fillStyle='#fff';k.fillRect(0,0,o.width,o.height);k.drawImage(cv,0,0,o.width,o.height);url=o.toDataURL('image/png');if(url.length<780000)break;w=Math.round(w*.7)}return url}
+ P2.submit=async({topic,kind,canvas,title,data={},status})=>{const cfg=window.CLASSROOM_CONFIG;const say=t=>{status&&(status.textContent=t)};
+  if(!cfg||!cfg.url){say('온라인 제출이 아직 연결되지 않았어요.');return}
+  const prev=preview(canvas);// 창이 열리기 전에 지금 모습을 찍어 둬요
+  const me=await ask();if(!me){say('보내기를 취소했어요.');return}
+  const ids=read('imagination2-ids',{}),idKey=`${topic}:${me.number}:${me.nickname}`;const id=ids[idKey]||('p2-'+topic+'-'+crypto.randomUUID());ids[idKey]=id;put('imagination2-ids',ids);
+  const secrets=read('imagination-submit-secrets',{}),sk=me.code+':'+id;const token=secrets[sk]||crypto.randomUUID()+crypto.randomUUID();secrets[sk]=token;if(!put('imagination-submit-secrets',secrets)){say('이 기기에 제출 열쇠를 보관하지 못했어요.');return}
+  const work={version:1,id,topic,student:{number:me.number,nickname:me.nickname},title:String(title).slice(0,80),data:{kind,title:String(title).slice(0,80),...data},preview:prev};
+  say('선생님께 보내고 있어요…');
+  try{const r=await fetch(cfg.url+'/rest/v1/rpc/ip_submit',{method:'POST',headers:{apikey:cfg.key,'Content-Type':'application/json'},body:JSON.stringify({p_code:me.code,p_token:token,p_work:work}),signal:AbortSignal.timeout(20000)});
+   if(!r.ok){const b=await r.json().catch(()=>({}));throw Error(b.message||'잠시 뒤에 다시 보내 주세요.')}
+   say('선생님께 보냈어요! 📬 다시 보내면 최신 작품으로 바뀌어요.');P2.fanfare();P2.say('선생님께 보냈어요!')}
+  catch(e){say('보내지 못했어요. '+(e.name==='TimeoutError'?'인터넷 연결을 확인해 주세요.':e.message));P2.oops()}};
+})();

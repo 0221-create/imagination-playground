@@ -42,6 +42,7 @@ cv.addEventListener('pointerup',release);cv.addEventListener('pointercancel',rel
 function popBubble(i){const b=bubbles.splice(i,1)[0];splat(b);P2.pop();P2.burst(parts,b.x,b.y,14,[b.col,'#fff','#ffd23f'])}
 $('#bubble-blow').onclick=()=>{for(let i=0;i<6;i++){const col=colOf();bubbles.push({x:90+rand(-10,10),y:H-90,r:rand(22,60),col,vx:rand(1.6,4),vy:-rand(1,2.4),ph:rand(0,9),age:0,life:rand(5,9)})}P2.tone(200,.5,'sine',.05,0,500);status('방울이 날아가요! 톡톡 터뜨려 봐요.')};
 $('#bubble-clear').onclick=()=>{clearPaper();bubbles.length=0;status('새 도화지예요. 방울을 불어 봐요!')};
+$('#bubble-send').onclick=()=>{const out=document.createElement('canvas');out.width=W;out.height=H;out.getContext('2d').drawImage(paper,0,0);const n=st.name?NAMES.find(x=>x[0]===st.name)[1].slice(2).trim():'비눗방울 그림';P2.submit({topic:'bubble',kind:'paint',canvas:out,title:n,status:$('#bubble-status')})};
 $('#bubble-save').onclick=()=>{const out=document.createElement('canvas');out.width=W;out.height=H;out.getContext('2d').drawImage(paper,0,0);const n=st.name?NAMES.find(x=>x[0]===st.name)[1]:'🫧 비눗방울 그림';P2.save(out,'bubble-picture.png',n);P2.addStar();status('그림을 저장했어요. 별 하나 받았어요! ⭐')};
 function wand(t){// 왼쪽 아래 방울 부는 막대
  c.save();c.translate(90,H-90);c.rotate(-.5+Math.sin(t*2)*.05);c.strokeStyle='#8f5cff';c.lineWidth=10;c.lineCap='round';c.beginPath();c.moveTo(0,22);c.lineTo(0,110);c.stroke();c.strokeStyle='#ffd23f';c.lineWidth=7;c.beginPath();c.arc(0,0,22,0,Math.PI*2);c.stroke();c.restore()}

@@ -50,6 +50,7 @@ const syncs=[
 name();
 $('#hero-random').onclick=()=>{hero={power:pick(POWERS)[0],char:pick(CHARS)[0],cape:pick(CAPES)[0],mark:pick(MARKS)[0],mask:pick(['yes','no'])};keep();syncs.forEach(s=>s());name();P2.burst(parts,400,230,30);P2.magic();P2.say(heroName())};
 $('#hero-save').onclick=()=>{P2.save(cv,'my-hero.png','🦸 '+heroName());P2.addStar()};
+$('#hero-send').onclick=()=>P2.submit({topic:'hero',kind:'hero',canvas:cv,title:heroName(),data:{hero:{...hero}},status:$('#hero-status')});
 $('#hero-go').onclick=()=>{P2.setSub('hero','mission');$('#mission-start').focus()};
 function sky(k,t,w,h){const p=hero.power;let g=k.createLinearGradient(0,0,0,h);
  if(p==='freeze'){g.addColorStop(0,'#cfe4ff');g.addColorStop(1,'#eef6ff')}else if(p==='weather'){g.addColorStop(0,'#7fd0ff');g.addColorStop(1,'#fff3c4')}else{g.addColorStop(0,'#9ed8ff');g.addColorStop(1,'#f1fbff')}

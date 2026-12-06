@@ -171,3 +171,29 @@ begin
 end $$;
 revoke all on function public.ip_room_update(text,text,text),public.ip_room_delete(text),public.ip_room_claim(text,text) from public,anon;
 grant execute on function public.ip_room_update(text,text,text),public.ip_room_delete(text),public.ip_room_claim(text,text) to authenticated;
+
+-- 상상 놀이터 2 주제(비눗방울·초능력·숨바꼭질·바꾸기)도 제출할 수 있게
+create or replace function public.ip_submit(p_code text,p_token text,p_work jsonb) returns jsonb language plpgsql security definer set search_path='' as $$
+declare old imagination.works; clean jsonb; rid text;
+begin
+ if length(p_token)<32 or length(p_token)>200 then raise exception '제출 열쇠를 확인해 주세요.'; end if;
+ if p_work is null or octet_length(p_work::text)>2800000 then raise exception '작품 파일이 너무 큽니다.'; end if;
+ if coalesce(p_work->>'version','')<>'1' or coalesce(p_work->>'topic','') not in ('shapes','toys','observe','animal','bubble','hero','hide','change')
+ or coalesce(p_work->>'id','')!~'^[a-zA-Z0-9-]{1,100}$'
+ or coalesce(p_work#>>'{student,number}','')!~'^[0-9]{1,2}$'
+ or length(coalesce(p_work#>>'{student,nickname}','')) not between 1 and 12
+ or length(coalesce(p_work->>'title','')) not between 1 and 80
+ or coalesce(p_work->>'preview','')!~'^data:image/png;base64,[A-Za-z0-9+/=]+$'
+ or length(p_work->>'preview')>800000
+ or jsonb_typeof(p_work->'data') is distinct from 'object' then raise exception '올바른 작품 파일이 아닙니다.'; end if;
+ -- Lock the room so limits and updates cannot race.
+ perform 1 from imagination.rooms where code=p_code for update;
+ if not found then raise exception '반 코드를 확인해 주세요.'; end if;
+ rid:=p_work->>'id';select * into old from imagination.works where room=p_code and id=rid;
+ if found and old.token_hash<>sha256(convert_to(p_token,'UTF8')) then raise exception '이 작품을 수정할 권한이 없습니다.'; end if;
+ if old.id is null and (select count(*) from imagination.works where room=p_code)>=400 then raise exception '학급 작품함이 가득 찼습니다.'; end if;
+ clean:=jsonb_build_object('version',1,'id',rid,'topic',p_work->>'topic','student',jsonb_build_object('number',p_work#>>'{student,number}','nickname',p_work#>>'{student,nickname}'),'title',p_work->>'title','data',p_work->'data','preview',p_work->>'preview','updated',now());
+ insert into imagination.works(room,id,token_hash,work,share) values(p_code,rid,sha256(convert_to(p_token,'UTF8')),clean,replace(gen_random_uuid()::text,'-',''))
+ on conflict(room,id) do update set work=excluded.work,published=false,feedback='',updated_at=now();
+ return jsonb_build_object('submitted',true);
+end $$;
