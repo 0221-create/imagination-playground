@@ -123,34 +123,59 @@ P2.loop('bubble','paint',(t,dt)=>{c.drawImage(bgc,0,0);c.drawImage(paper,0,0);wa
  if(grow){if(!grow.fixed)grow.r=Math.min(110,14+(performance.now()-grow.t0)/14);P2.bubble(c,grow.x,grow.y,grow.r,grow.col,t*6)}
  P2.drawParts(c,parts,dt)});
 
-// ════════ 방울 속 그림 찾기 ════════
+// ════════ 방울 속 그림 찾기 (1단계: 그림 하나 / 2단계: 같은 무리 찾기) ════════
 const fv=$('#find-canvas'),f=fv.getContext('2d'),FW=fv.width,FH=fv.height;
 const ITEMS=[['🐟','물고기'],['🌸','꽃'],['⭐','별'],['🍎','사과'],['🐱','고양이'],['🚗','자동차'],['🎈','풍선'],['🦋','나비'],['🍦','아이스크림'],['🐶','강아지']];
+// 2단계: 무리(분류)로 찾기
+const GROUPS=[
+ {name:'바다에 사는 것',icon:'🌊',items:[['🐟','물고기'],['🐙','문어'],['🦀','게'],['🐳','고래'],['🐬','돌고래']]},
+ {name:'과일',icon:'🧺',items:[['🍎','사과'],['🍌','바나나'],['🍓','딸기'],['🍇','포도'],['🍉','수박']]},
+ {name:'탈것',icon:'🛣️',items:[['🚗','자동차'],['🚌','버스'],['🚲','자전거'],['🚂','기차'],['🚁','헬리콥터']]},
+ {name:'날개가 있는 것',icon:'☁️',items:[['🦋','나비'],['🐦','새'],['🐝','꿀벌'],['🦆','오리'],['🐞','무당벌레']]},
+ {name:'꽃과 나무',icon:'🌳',items:[['🌷','튤립'],['🌻','해바라기'],['🌲','나무'],['🌵','선인장'],['🍀','네잎클로버']]}];
+let findLv='1';P2._find=()=>({game,findLv});
 const game={on:false,round:0,target:null,need:3,got:0,bs:[],parts:[],album:[],spawn:0,msg:'',msgT:0,miss:0};
 const fstat=t=>$('#find-status').textContent=t;
 function josa(w,a,b){const ch=w.charCodeAt(w.length-1)-44032;return w+(ch>=0&&ch<11172&&ch%28?a:b)}
-function newRound(){game.round++;game.got=0;game.bs=[];game.target=pick(ITEMS.filter(i=>i!==game.target));game.need=game.round+2;game.spawn=0;
- const m=`${josa(game.target[1],'이','가')} 든 방울을 ${game.need}개 터뜨려요!`;fstat(`${game.round}판: ${m}`);P2.say(m);game.msg=`${game.target[0]} ${m}`;game.msgT=3}
+P2.chips($('#find-level'),[['1','🐣 1단계: 그림 찾기'],['2','🦉 2단계: 같은 무리 찾기']],()=>findLv,v=>{if(game.on)return;findLv=v;P2.tone(600,.08);Object.assign(game,{album:[],msg:'',msgT:0});fstat(v==='1'?'말해 주는 그림이 든 방울만 톡톡 터뜨려요.':'2단계! ‘과일’처럼 같은 무리에 들어가는 그림을 모두 찾아요. 방울이 더 빠르고 작아요.');$('#find-start').hidden=false;$('#find-start').textContent='▶ 놀이 시작'});
+// 지금 찾는 것: 1단계는 그림 하나, 2단계는 무리
+const isTarget=it=>findLv==='1'?it===game.target.item:game.target.group.items.includes(it);
+const allItems=()=>findLv==='1'?ITEMS:GROUPS.flatMap(g=>g.items);
+function newRound(){game.round++;game.got=0;game.bs=[];game.spawn=0;
+ if(findLv==='1'){const it=pick(ITEMS.filter(i=>i!==game.target?.item));game.target={item:it,icon:it[0]};game.need=game.round+2;
+  var m=`${josa(it[1],'이','가')} 든 방울을 ${game.need}개 터뜨려요!`}
+ else{const g=pick(GROUPS.filter(x=>x!==game.target?.group));game.target={group:g,icon:g.icon};game.need=game.round+3;
+  var m=`${josa(g.name,'이','가')} 든 방울을 ${game.need}개 찾아요! 다른 것은 터뜨리면 안 돼요.`}
+ fstat(`${game.round}판: ${m}`);P2.say(m);game.msg=findLv==='1'?`${game.target.icon} ${m}`:`${game.target.icon} ${game.target.group.name} 찾기!`;game.msgT=3}
 $('#find-start').onclick=e=>{e.currentTarget.hidden=true;Object.assign(game,{on:true,round:0,album:[],miss:0,target:null});newRound()};
+function endGame(){game.on=false;game.bs.length=0;P2.fanfare();
+ if(findLv==='1'){P2.addStar();var m=`와! 그림 ${game.album.length}개를 모았어요. 별 세 개!`}
+ else{const st=game.miss<=2?3:game.miss<=5?2:1;P2.addStar(st);var m=`2단계 성공! 실수 ${game.miss}번, 별 ${st}개를 더 받았어요.`}
+ fstat(m);P2.say(m);game.msg=findLv==='1'?'🎉 방울 그림 앨범 완성!':`🏆 2단계 성공! ${'⭐'.repeat(game.miss<=2?3:game.miss<=5?2:1)}`;game.msgT=99;$('#find-start').hidden=false;$('#find-start').textContent='▶ 다시 하기'}
 fv.addEventListener('pointerdown',e=>{if(!game.on)return;const p=P2.point(fv,e);
  for(let i=game.bs.length-1;i>=0;i--){const b=game.bs[i];if(Math.hypot(p.x-(b.cx??b.x),p.y-b.y)<b.r+12){
-  if(b.item===game.target){game.bs.splice(i,1);P2.pop();P2.burst(game.parts,b.x,b.y,20);game.got++;game.album.push({e:b.item[0],x:b.cx??b.x,y:b.y,t:0});
-   if(game.got>=game.need){P2.chime();P2.addStar();if(game.round>=3){game.on=false;game.bs.length=0;P2.fanfare();const m=`와! 그림 ${game.album.length}개를 모았어요. 별 세 개!`;fstat(m);P2.say(m);game.msg='🎉 방울 그림 앨범 완성!';game.msgT=99;$('#find-start').hidden=false;$('#find-start').textContent='▶ 다시 하기'}else setTimeout(newRound,900)}
-   else fstat(`좋아요! ${game.got}/${game.need}`)}
-  else{b.shake=.5;game.miss++;P2.oops();fstat(`그건 ${b.item[1]} 방울이에요. ${josa(game.target[1],'을','를')} 찾아요!`)}return}}});
-function drawFindBG(t){const g=f.createLinearGradient(0,0,0,FH);g.addColorStop(0,'#cfe9ff');g.addColorStop(1,'#f4ecff');f.fillStyle=g;f.fillRect(0,0,FW,FH);
+  if(isTarget(b.item)){game.bs.splice(i,1);P2.pop();P2.burst(game.parts,b.cx??b.x,b.y,20);game.got++;game.album.push({e:b.item[0],x:b.cx??b.x,y:b.y,t:0});
+   if(game.got>=game.need){P2.chime();P2.addStar();if(game.round>=3)endGame();else setTimeout(newRound,900)}
+   else fstat(findLv==='1'?`좋아요! ${game.got}/${game.need}`:`맞아요! ${b.item[1]}도 ${game.target.group.name}이에요. ${game.got}/${game.need}`)}
+  else{b.shake=.5;game.miss++;P2.oops();fstat(findLv==='1'?`그건 ${b.item[1]} 방울이에요. ${josa(game.target.item[1],'을','를')} 찾아요!`:`${b.item[1]}은(는) ${game.target.group.name}이 아니에요. (실수 ${game.miss}번)`)}return}}});
+function drawFindBG(t){const g=f.createLinearGradient(0,0,0,FH);if(findLv==='2'){g.addColorStop(0,'#c9c2ff');g.addColorStop(1,'#ffe0f0')}else{g.addColorStop(0,'#cfe9ff');g.addColorStop(1,'#f4ecff')}f.fillStyle=g;f.fillRect(0,0,FW,FH);
  for(let i=0;i<4;i++){const x=((t*12+i*290)%(FW+200))-100;f.fillStyle='#ffffffcc';f.beginPath();f.ellipse(x,70+i%2*50,60,22,0,0,Math.PI*2);f.ellipse(x+40,58+i%2*50,38,24,0,0,Math.PI*2);f.fill()}
  f.fillStyle='#ffffffcc';P2.round(f,0,FH-96,FW,96,0);f.fill();f.strokeStyle='#d8ccff';f.lineWidth=3;f.beginPath();f.moveTo(0,FH-96);f.lineTo(FW,FH-96);f.stroke();P2.text(f,'내 앨범',60,FH-48,24,'#8f5cff',null)}
-P2.loop('bubble','find',(t,dt)=>{drawFindBG(t);
- if(game.on){game.spawn-=dt;if(game.spawn<=0){game.spawn=Math.max(.45,1-game.round*.15);const tgt=Math.random()<.4;const item=tgt?game.target:pick(ITEMS.filter(i=>i!==game.target));const r=rand(44,58);game.bs.push({x:rand(r,FW-r),y:FH-96+r,r,item,vy:rand(1.1,1.6)+game.round*.35,ph:rand(0,9),tint:pick(['#9be7ff','#ffc2e2','#c9b8ff','#b8ffe4']),shake:0})}}
- for(let i=game.bs.length-1;i>=0;i--){const b=game.bs[i];b.y-=b.vy*dt*60;b.shake=Math.max(0,b.shake-dt);const sx=b.shake?Math.sin(t*60)*8*b.shake:0;const x=b.x+Math.sin(t*1.5+b.ph)*14+sx;b.cx=x;
-  if(b.y<-b.r){game.bs.splice(i,1);continue}P2.bubble(f,x,b.y,b.r,b.tint,t*3+b.ph);P2.emoji(f,b.item[0],x,b.y+2,b.r*1.05);b.x=b.x}
+P2.loop('bubble','find',(t,dt)=>{drawFindBG(t);const hard=findLv==='2';
+ if(game.on){game.spawn-=dt;if(game.spawn<=0){game.spawn=hard?Math.max(.32,.62-game.round*.08):Math.max(.45,1-game.round*.15);const tgt=Math.random()<(hard?.38:.4);
+  const pool=allItems();let item;if(tgt)item=hard?pick(game.target.group.items):game.target.item;else item=pick(pool.filter(i=>!isTarget(i)));
+  const r=hard?rand(36,46):rand(44,58);game.bs.push({x:rand(r,FW-r),y:FH-96+r,r,item,vy:(hard?rand(1.6,2.2)+game.round*.45:rand(1.1,1.6)+game.round*.35),ph:rand(0,9),tint:pick(['#9be7ff','#ffc2e2','#c9b8ff','#b8ffe4']),shake:0})}}
+ for(let i=game.bs.length-1;i>=0;i--){const b=game.bs[i];b.y-=b.vy*dt*60;b.shake=Math.max(0,b.shake-dt);const sx=b.shake?Math.sin(t*60)*8*b.shake:0;const x=b.x+Math.sin(t*1.5+b.ph)*(hard?22:14)+sx;b.cx=x;
+  if(b.y<-b.r){game.bs.splice(i,1);continue}P2.bubble(f,x,b.y,b.r,b.tint,t*3+b.ph);P2.emoji(f,b.item[0],x,b.y+2,b.r*1.05)}
  // 앨범으로 날아가는 그림
- game.album.forEach((a,i)=>{a.t=Math.min(1,a.t+dt*1.6);const tx=150+i*58,ty=FH-48;const x=a.x+(tx-a.x)*a.t,y=a.y+(ty-a.y)*a.t-Math.sin(a.t*Math.PI)*80;P2.emoji(f,a.e,x,y,a.t<1?60:44)});
+ const gap=Math.min(58,(FW-190)/Math.max(1,game.album.length));
+ game.album.forEach((a,i)=>{a.t=Math.min(1,a.t+dt*1.6);const tx=150+i*gap,ty=FH-48;const x=a.x+(tx-a.x)*a.t,y=a.y+(ty-a.y)*a.t-Math.sin(a.t*Math.PI)*80;P2.emoji(f,a.e,x,y,a.t<1?60:Math.min(44,gap*.85))});
  P2.drawParts(f,game.parts,dt);
- if(game.on&&game.target){f.fillStyle='#ffffffee';P2.round(f,FW/2-200,14,400,64,32);f.fill();f.strokeStyle='#2b2463';f.lineWidth=4;f.stroke();P2.emoji(f,game.target[0],FW/2-150,47,40);P2.text(f,`찾을 그림 ${game.got}/${game.need}`,FW/2+30,47,32,'#2b2463',null)}
- if(game.msgT>0){game.msgT-=dt;f.globalAlpha=Math.min(1,game.msgT);P2.text(f,game.msg,FW/2,FH/2-20,46,'#8f5cff');f.globalAlpha=1}
- if(!game.on&&!game.album.length){P2.bubble(f,FW/2-150,FH/2-30,70,'#ffc2e2',t*2);P2.emoji(f,'🐟',FW/2-150,FH/2-28,70);P2.bubble(f,FW/2+150,FH/2-60,56,'#9be7ff',t*2+2);P2.emoji(f,'🌸',FW/2+150,FH/2-58,56)}});
+ if(game.on&&game.target){const w=hard?520:400;f.fillStyle='#ffffffee';P2.round(f,FW/2-w/2,14,w,64,32);f.fill();f.strokeStyle='#2b2463';f.lineWidth=4;f.stroke();P2.emoji(f,game.target.icon,FW/2-w/2+50,47,40);
+  P2.text(f,hard?`${game.target.group.name} ${game.got}/${game.need}`:`찾을 그림 ${game.got}/${game.need}`,FW/2+30,47,hard?30:32,'#2b2463',null);if(hard){P2.text(f,`실수 ${game.miss}`,FW-80,40,24,'#d6336c')}}
+ if(game.msgT>0){game.msgT-=dt;f.globalAlpha=Math.min(1,game.msgT);P2.text(f,game.msg,FW/2,game.on?FH/2-20:150,46,'#8f5cff');f.globalAlpha=1}
+ if(!game.on&&!game.album.length){if(hard){['🍎','🍌','🍇'].forEach((e,i)=>{P2.bubble(f,FW/2-170+i*170,FH/2-40-i%2*30,52,'#ffc2e2',t*2+i);P2.emoji(f,e,FW/2-170+i*170,FH/2-38-i%2*30,52)});P2.text(f,'🧺 과일 무리 찾기!',FW/2,FH/2+70,34,'#8f5cff')}
+  else{P2.bubble(f,FW/2-150,FH/2-30,70,'#ffc2e2',t*2);P2.emoji(f,'🐟',FW/2-150,FH/2-28,70);P2.bubble(f,FW/2+150,FH/2-60,56,'#9be7ff',t*2+2);P2.emoji(f,'🌸',FW/2+150,FH/2-58,56)}}});
 // 처음 화면 문 그림
 P2.thumbs.bubble=(k,t)=>{k.fillStyle='#fdeaff';k.fillRect(0,0,360,220);[['#ff5c8a',80,140,46],['#3a86ff',190,120,38],['#ffd23f',280,150,30]].forEach(([col,x,y,r])=>{k.fillStyle=col+'55';k.beginPath();k.arc(x,y,r,0,Math.PI*2);k.fill();k.strokeStyle=col;k.lineWidth=3;k.stroke()});
  k.fillStyle='#2b2463';[[66,134],[94,134]].forEach(([x,y])=>{k.beginPath();k.arc(x,y,5,0,Math.PI*2);k.fill()});P2.bubble(k,120,60+Math.sin(t*2)*8,34,'#c9b8ff',t*3);P2.bubble(k,250,50+Math.sin(t*2+1)*8,26,'#9be7ff',t*3+1);P2.bubble(k,310,80+Math.sin(t*2+2)*6,18,'#ffc2e2',t*3)};
