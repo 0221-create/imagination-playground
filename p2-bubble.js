@@ -6,16 +6,22 @@ const {$,rand,pick}=P2;
 const cv=$('#bubble-canvas'),c=cv.getContext('2d'),W=cv.width,H=cv.height;
 const paper=document.createElement('canvas');paper.width=W;paper.height=H;const pc=paper.getContext('2d');
 const COLORS=[['#ff5c8a','분홍'],['#ff9f1c','주황'],['#ffd23f','노랑'],['#2ec4b6','초록'],['#3a86ff','파랑'],['#8f5cff','보라'],['rainbow','무지개']];
-const TOOLS=[['bubble','🫧 방울'],['eyes','👀 눈'],['mouth','👄 입'],['stem','🌿 줄기'],['legs','🦵 다리'],['sparkle','✨ 반짝']];
+const TOOLS=[['bubble','🫧 방울'],['pen','✏️ 그리기'],['eyes','👀 눈'],['mouth','👄 입'],['stem','🌿 줄기'],['legs','🦵 다리'],['sparkle','✨ 반짝']];
+const EYES=[['round','⚫ 동그란 눈'],['shine','✨ 반짝 눈'],['happy','😊 웃는 눈'],['wink','😉 윙크'],['sleepy','😪 졸린 눈'],['heart','😍 하트 눈'],['angry','😠 화난 눈']];
+const MOUTHS=[['smile','🙂 방긋'],['laugh','😆 하하'],['oh','😮 놀란 입'],['tongue','😛 메롱'],['sad','🙁 시무룩'],['teeth','👹 이빨 괴물'],['kiss','😙 쪽']];
+const PENS=[['5','가늘게'],['11','보통'],['22','굵게']];
 const BGS=[['none','⬜ 배경 없음'],['flower','🌸 꽃밭'],['sea','🐟 바닷속'],['monster','👾 괴물 나라'],['sky','🎈 풍선 하늘'],['space','🪐 우주'],['home','🏠 우리 집']];
 const SIZES=[['s','🔹 작게',28],['m','🔵 보통',50],['l','🟣 크게',80],['free','👆 꾹 누른 만큼',0]];
-const st={col:'#ff5c8a',tool:'bubble',bg:'none',size:'m'};
+const st={col:'#ff5c8a',tool:'bubble',bg:'none',size:'m',eyes:'round',mouth:'smile',pen:'11'};
 const sizeR=()=>SIZES.find(x=>x[0]===st.size)[2];
 const RB=['#ff5c8a','#ff9f1c','#ffd23f','#2ec4b6','#3a86ff','#8f5cff'];
 const colOf=()=>st.col==='rainbow'?pick(RB):st.col;
-P2.chips($('#bubble-colors'),COLORS.map(([k,n])=>[k,n,k==='rainbow'?'conic-gradient(#ff5c8a,#ffd23f,#2ec4b6,#3a86ff,#8f5cff,#ff5c8a)':k]),()=>st.col,v=>{st.col=v;if(st.tool!=='bubble'&&st.tool!=='sparkle'){st.tool='bubble';syncTool()}P2.tone(660,.08)});
-const syncTool=P2.chips($('#bubble-tools'),TOOLS,()=>st.tool,v=>{st.tool=v;P2.tone(520,.08);status(v==='bubble'?'꾹 누르면 방울이 커져요. 떠다니는 방울을 톡!':'방울 자국 위를 눌러 '+TOOLS.find(t=>t[0]===v)[1].slice(2)+' 도장을 찍어요.')});
-P2.chips($('#bubble-size'),SIZES.map(([k,n])=>[k,n]),()=>st.size,v=>{st.size=v;P2.tone(v==='s'?880:v==='l'?330:520,.1);status(v==='free'?'꾹 누르는 동안 방울이 점점 커져요.':`${SIZES.find(x=>x[0]===v)[1].slice(2).trim()} 방울을 불어요. 도화지를 톡 눌러 봐요.`);if(st.tool!=='bubble'){st.tool='bubble';syncTool()}});
+P2.chips($('#bubble-colors'),COLORS.map(([k,n])=>[k,n,k==='rainbow'?'conic-gradient(#ff5c8a,#ffd23f,#2ec4b6,#3a86ff,#8f5cff,#ff5c8a)':k]),()=>st.col,v=>{st.col=v;if(!['bubble','sparkle','pen'].includes(st.tool)){st.tool='bubble';syncTool();showOpt()}P2.tone(660,.08)});
+const syncTool=P2.chips($('#bubble-tools'),TOOLS,()=>st.tool,v=>{st.tool=v;P2.tone(520,.08);showOpt();status(v==='bubble'?'꾹 누르면 방울이 커져요. 떠다니는 방울을 톡!':v==='pen'?'손가락이나 마우스로 쓱쓱 그려요. 물감 색으로 그려져요.':'방울 자국 위를 눌러 '+TOOLS.find(t=>t[0]===v)[1].slice(2)+' 도장을 찍어요.')});
+// 눈·입 모양, 펜 굵기 고르기
+function showOpt(){const t=st.tool,row=$('#bubble-opt-row');const cfg=t==='eyes'?['눈 모양',EYES,'eyes']:t==='mouth'?['입 모양',MOUTHS,'mouth']:t==='pen'?['펜 굵기',PENS,'pen']:null;row.hidden=!cfg;if(!cfg)return;
+ $('#bubble-opt-label').textContent=cfg[0];P2.chips($('#bubble-opt'),cfg[1],()=>st[cfg[2]],v=>{st[cfg[2]]=v;P2.tone(760,.07)})}
+P2.chips($('#bubble-size'),SIZES.map(([k,n])=>[k,n]),()=>st.size,v=>{st.size=v;P2.tone(v==='s'?880:v==='l'?330:520,.1);status(v==='free'?'꾹 누르는 동안 방울이 점점 커져요.':`${SIZES.find(x=>x[0]===v)[1].slice(2).trim()} 방울을 불어요. 도화지를 톡 눌러 봐요.`);if(st.tool!=='bubble'){st.tool='bubble';syncTool();showOpt()}});
 P2.chips($('#bubble-bg'),BGS,()=>st.bg,v=>{st.bg=v;drawBG();const n=bgName();status(v==='none'?'하얀 도화지로 바꿨어요.':`배경이 ‘${n}’(으)로 바뀌었어요!`);if(v!=='none')P2.say(`${n} 배경`);P2.magic()});
 const bgName=()=>BGS.find(x=>x[0]===st.bg)[1].slice(2).trim();
 const status=t=>$('#bubble-status').textContent=t;
@@ -61,22 +67,51 @@ function splat(b){const {x,y,r,col}=b;pc.save();
  pc.globalAlpha=.6;pc.strokeStyle='#ffffff';pc.lineWidth=3;pc.beginPath();pc.arc(x-r*.2,y-r*.25,r*.45,3.6,4.6);pc.stroke();pc.globalAlpha=1;
  pc.fillStyle=col+'bb';const n=Math.round(4+r/12);for(let i=0;i<n;i++){const a=rand(0,Math.PI*2),d=r*rand(1.05,1.5);pc.beginPath();pc.arc(x+Math.cos(a)*d,y+Math.sin(a)*d,rand(2,r/9),0,Math.PI*2);pc.fill()}
  pc.restore()}
-function stamp(x,y){const t=st.tool,k=pc;k.save();k.lineCap='round';k.lineJoin='round';
- if(t==='eyes'){for(const s of[-1,1]){k.fillStyle='#fff';k.strokeStyle='#2b2463';k.lineWidth=4;k.beginPath();k.arc(x+s*22,y,16,0,Math.PI*2);k.fill();k.stroke();k.fillStyle='#2b2463';k.beginPath();k.arc(x+s*22+3,y+3,7,0,Math.PI*2);k.fill();k.fillStyle='#fff';k.beginPath();k.arc(x+s*22+5,y,2.5,0,Math.PI*2);k.fill()}}
- else if(t==='mouth'){k.strokeStyle='#2b2463';k.lineWidth=6;k.fillStyle='#ff6b8b';k.beginPath();k.arc(x,y-6,22,.15*Math.PI,.85*Math.PI);k.closePath();k.fill();k.stroke()}
+const INK='#2b2463';
+function ball(k,x,y,r){k.fillStyle='#fff';k.strokeStyle=INK;k.lineWidth=4;k.beginPath();k.arc(x,y,r,0,Math.PI*2);k.fill();k.stroke()}
+function eyes(k,x,y,kind){k.strokeStyle=INK;k.fillStyle=INK;k.lineWidth=5;
+ for(const s of[-1,1]){const ex=x+s*24;
+  if(kind==='round'){ball(k,ex,y,16);k.fillStyle=INK;k.beginPath();k.arc(ex+3,y+3,7,0,Math.PI*2);k.fill();k.fillStyle='#fff';k.beginPath();k.arc(ex+5,y,2.5,0,Math.PI*2);k.fill()}
+  else if(kind==='shine'){ball(k,ex,y,19);k.fillStyle=INK;k.beginPath();k.arc(ex,y+2,13,0,Math.PI*2);k.fill();k.fillStyle='#fff';k.beginPath();k.arc(ex+4,y-3,5,0,Math.PI*2);k.fill();P2.star(k,ex-5,y+7,5,2,4)}
+  else if(kind==='happy'){k.beginPath();k.arc(ex,y+6,13,Math.PI*1.1,Math.PI*1.9);k.stroke()}
+  else if(kind==='wink'){if(s<0){ball(k,ex,y,16);k.fillStyle=INK;k.beginPath();k.arc(ex+2,y+3,7,0,Math.PI*2);k.fill()}else{k.beginPath();k.moveTo(ex-14,y-8);k.lineTo(ex+10,y);k.lineTo(ex-14,y+8);k.stroke()}}
+  else if(kind==='sleepy'){k.beginPath();k.arc(ex,y-4,13,Math.PI*.15,Math.PI*.85);k.stroke();if(s>0){k.font=`20px ${P2.FONT}`;k.fillText('z',ex+22,y-18)}}
+  else if(kind==='heart'){k.fillStyle='#ff4d6d';k.strokeStyle=INK;k.lineWidth=3;k.beginPath();k.moveTo(ex,y+14);k.bezierCurveTo(ex-24,y-2,ex-12,y-22,ex,y-9);k.bezierCurveTo(ex+12,y-22,ex+24,y-2,ex,y+14);k.fill();k.stroke()}
+  else if(kind==='angry'){ball(k,ex,y+2,14);k.fillStyle=INK;k.beginPath();k.arc(ex-s*2,y+5,6,0,Math.PI*2);k.fill();k.lineWidth=6;k.beginPath();k.moveTo(ex-s*16,y-20);k.lineTo(ex+s*12,y-9);k.stroke();k.lineWidth=5}}}
+function mouth(k,x,y,kind){k.strokeStyle=INK;k.lineWidth=6;k.fillStyle='#ff6b8b';k.beginPath();
+ if(kind==='smile'){k.arc(x,y-10,24,.2*Math.PI,.8*Math.PI);k.stroke()}
+ else if(kind==='laugh'){k.moveTo(x-26,y-6);k.lineTo(x+26,y-6);k.arc(x,y-6,26,0,Math.PI);k.fillStyle='#7a1f3d';k.fill();k.stroke();k.fillStyle='#ff8fa3';k.beginPath();k.ellipse(x,y+12,12,7,0,0,Math.PI*2);k.fill()}
+ else if(kind==='oh'){k.fillStyle='#7a1f3d';k.ellipse(x,y,11,15,0,0,Math.PI*2);k.fill();k.stroke()}
+ else if(kind==='tongue'){k.arc(x,y-10,22,.2*Math.PI,.8*Math.PI);k.stroke();k.fillStyle='#ff6b8b';k.beginPath();k.ellipse(x+4,y+12,10,13,0,0,Math.PI*2);k.fill();k.lineWidth=4;k.stroke();k.beginPath();k.moveTo(x+4,y+4);k.lineTo(x+4,y+16);k.stroke()}
+ else if(kind==='sad'){k.arc(x,y+16,22,1.2*Math.PI,1.8*Math.PI);k.stroke()}
+ else if(kind==='teeth'){k.moveTo(x-34,y-8);k.quadraticCurveTo(x,y+40,x+34,y-8);k.closePath();k.fillStyle='#7a1f3d';k.fill();k.stroke();k.fillStyle='#fff';k.lineWidth=3;for(const dx of[-18,0,18]){k.beginPath();k.moveTo(dx+x-8,y-7);k.lineTo(dx+x,y+6);k.lineTo(dx+x+8,y-7);k.closePath();k.fill();k.stroke()}}
+ else if(kind==='kiss'){k.fillStyle='#ff4d6d';k.ellipse(x,y,9,11,0,0,Math.PI*2);k.fill();k.stroke();k.fillStyle='#ff8fa3';k.beginPath();k.moveTo(x+34,y-4);k.bezierCurveTo(x+22,y-14,x+28,y-26,x+36,y-18);k.bezierCurveTo(x+44,y-26,x+50,y-14,x+34,y-4);k.fill()}}
+// ── 되돌리기: 그리기 전 모습을 15번까지 기억해요 ──
+const undoStack=[];
+function remember(){undoStack.push(pc.getImageData(0,0,W,H));if(undoStack.length>15)undoStack.shift();$('#bubble-undo').disabled=false}
+function undo(){const im=undoStack.pop();if(!im){status('더 되돌릴 것이 없어요.');return}pc.putImageData(im,0,0);$('#bubble-undo').disabled=!undoStack.length;P2.tone(440,.1,'sine',.06,0,300);status('한 번 되돌렸어요.')}
+$('#bubble-undo').onclick=undo;
+addEventListener('keydown',e=>{if(P2.route==='bubble'&&P2.sub.bubble==='paint'&&(e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'&&!e.target.closest('input,textarea')){e.preventDefault();undo()}});
+// ── 직접 그리기 ──
+let pen=null,hue=0;
+function penColor(){if(st.col!=='rainbow')return st.col;hue=(hue+4)%360;return `hsl(${hue} 85% 60%)`}
+function stamp(x,y){remember();const t=st.tool,k=pc;k.save();k.lineCap='round';k.lineJoin='round';
+ if(t==='eyes')eyes(k,x,y,st.eyes);
+ else if(t==='mouth')mouth(k,x,y,st.mouth);
  else if(t==='stem'){k.strokeStyle='#2a9d5c';k.lineWidth=9;k.beginPath();k.moveTo(x,y);k.quadraticCurveTo(x+16,y+70,x,y+140);k.stroke();k.fillStyle='#43c57a';for(const s of[-1,1]){k.beginPath();k.ellipse(x+s*24,y+80,26,11,s*.5,0,Math.PI*2);k.fill()}}
  else if(t==='legs'){k.strokeStyle='#2b2463';k.lineWidth=7;for(const s of[-1,1]){k.beginPath();k.moveTo(x+s*18,y);k.lineTo(x+s*24,y+52);k.lineTo(x+s*40,y+54);k.stroke()}}
  else if(t==='sparkle'){k.fillStyle=colOf();for(let i=0;i<5;i++){P2.star(k,x+rand(-40,40),y+rand(-40,40),rand(8,16),rand(3,6),4)}}
  k.restore();P2.tone(700,.07,'triangle')}
 cv.addEventListener('pointerdown',e=>{e.preventDefault();cv.setPointerCapture?.(e.pointerId);const p=P2.point(cv,e);
+ if(st.tool==='pen'){remember();pen={x:p.x,y:p.y};pc.save();pc.fillStyle=penColor();pc.beginPath();pc.arc(p.x,p.y,+st.pen/2,0,Math.PI*2);pc.fill();pc.restore();return}
  for(let i=bubbles.length-1;i>=0;i--){const b=bubbles[i];if(Math.hypot(p.x-b.x,p.y-b.y)<b.r+8){popBubble(i);return}}
  if(st.tool==='bubble'){grow={x:p.x,y:p.y,r:sizeR()||14,col:colOf(),t0:performance.now(),fixed:!!sizeR()};P2.tone(300,.4,'sine',.03,0,600)}else stamp(p.x,p.y)});
-cv.addEventListener('pointermove',e=>{if(grow){const p=P2.point(cv,e);grow.x=p.x;grow.y=p.y}});
-const release=()=>{if(!grow)return;const g=grow;grow=null;bubbles.push({...g,vx:rand(-.6,.6),vy:-rand(.5,1.1),ph:rand(0,9),age:0,life:rand(6,10)});P2.tone(520,.1,'sine',.04,0,780)};
+cv.addEventListener('pointermove',e=>{if(pen){const p=P2.point(cv,e);pc.save();pc.strokeStyle=penColor();pc.lineWidth=+st.pen;pc.lineCap='round';pc.lineJoin='round';pc.beginPath();pc.moveTo(pen.x,pen.y);pc.lineTo(p.x,p.y);pc.stroke();pc.restore();pen=p;return}if(grow){const p=P2.point(cv,e);grow.x=p.x;grow.y=p.y}});
+const release=()=>{pen=null;if(!grow)return;const g=grow;grow=null;bubbles.push({...g,vx:rand(-.6,.6),vy:-rand(.5,1.1),ph:rand(0,9),age:0,life:rand(6,10)});P2.tone(520,.1,'sine',.04,0,780)};
 cv.addEventListener('pointerup',release);cv.addEventListener('pointercancel',release);
-function popBubble(i){const b=bubbles.splice(i,1)[0];splat(b);P2.pop();P2.burst(parts,b.x,b.y,14,[b.col,'#fff','#ffd23f'])}
+function popBubble(i){const b=bubbles.splice(i,1)[0];remember();splat(b);P2.pop();P2.burst(parts,b.x,b.y,14,[b.col,'#fff','#ffd23f'])}
 $('#bubble-blow').onclick=()=>{for(let i=0;i<6;i++){const col=colOf();const R0=sizeR();bubbles.push({x:90+rand(-10,10),y:H-90,r:R0?R0*rand(.85,1.15):rand(22,60),col,vx:rand(1.6,4),vy:-rand(1,2.4),ph:rand(0,9),age:0,life:rand(5,9)})}P2.tone(200,.5,'sine',.05,0,500);status('방울이 날아가요! 톡톡 터뜨려 봐요.')};
-$('#bubble-clear').onclick=()=>{clearPaper();bubbles.length=0;status('새 도화지예요. 방울을 불어 봐요!')};
+$('#bubble-clear').onclick=()=>{remember();clearPaper();bubbles.length=0;status('새 도화지예요. 방울을 불어 봐요!')};
 $('#bubble-send').onclick=()=>{const out=composite();const n=st.bg==='none'?'비눗방울 그림':bgName()+' 방울 그림';P2.submit({topic:'bubble',kind:'paint',canvas:out,title:n,status:$('#bubble-status')})};
 $('#bubble-save').onclick=()=>{const out=composite();const n=st.bg==='none'?'🫧 비눗방울 그림':'🫧 '+bgName()+' 방울 그림';P2.save(out,'bubble-picture.png',n);P2.addStar();status('그림을 저장했어요. 별 하나 받았어요! ⭐')};
 function wand(t){// 왼쪽 아래 방울 부는 막대

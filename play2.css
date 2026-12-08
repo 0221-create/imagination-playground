@@ -107,3 +107,6 @@ main{max-width:1120px;margin:0 auto;padding:28px clamp(12px,3vw,32px) 40px}
 .send2-act{display:flex;gap:10px;justify-content:flex-end}
 .send2-act button{font-size:20px;padding:8px 22px;border-radius:999px;border:3px solid var(--ink);background:var(--violet);color:#fff;box-shadow:0 4px 0 var(--ink);cursor:pointer}
 .send2-act button.ghost{background:#fff;color:var(--ink)}
+
+.sub-opt{background:#ffffffb3;border:3px dashed var(--lilac);border-radius:20px;padding:8px 12px}
+.actions2 button:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}

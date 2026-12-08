@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#2b2463"><meta name="description" content="초등 1학년 두근두근 상상 놀이터 2. 비눗방울 그림, 초능력, 숨바꼭질, 무엇이든 바꾸기 네 가지 상상 놀이와 게임."><title>두근두근 상상 놀이터 2</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&display=swap"><link rel="stylesheet" href="play2.css?v=2"></head>
+<html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#2b2463"><meta name="description" content="초등 1학년 두근두근 상상 놀이터 2. 비눗방울 그림, 초능력, 숨바꼭질, 무엇이든 바꾸기 네 가지 상상 놀이와 게임."><title>두근두근 상상 놀이터 2</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&display=swap"><link rel="stylesheet" href="play2.css?v=3"></head>
 <body data-route="home">
 <a class="skip" href="#main2">본문으로 건너뛰기</a>
 <header class="head2">
@@ -38,8 +38,9 @@
   <div class="tools2"><span class="tool-label">물감</span><div class="chips2" id="bubble-colors"></div></div>
   <div class="tools2"><span class="tool-label">방울 크기</span><div class="chips2" id="bubble-size"></div></div>
   <div class="tools2"><span class="tool-label">도구</span><div class="chips2" id="bubble-tools"></div></div>
+  <div class="tools2 sub-opt" id="bubble-opt-row" hidden><span class="tool-label" id="bubble-opt-label">모양</span><div class="chips2" id="bubble-opt"></div></div>
   <div class="tools2"><span class="tool-label">배경</span><div class="chips2" id="bubble-bg"></div></div>
-  <div class="actions2"><button type="button" id="bubble-blow">🌬️ 후~ 방울 불기</button><button type="button" id="bubble-send">📤 선생님께 보내기</button><button type="button" id="bubble-save" class="ghost">💾 그림 저장</button><button type="button" id="bubble-clear" class="ghost">🧽 새 도화지</button></div>
+  <div class="actions2"><button type="button" id="bubble-blow">🌬️ 후~ 방울 불기</button><button type="button" id="bubble-undo" class="ghost" disabled>↩️ 되돌리기</button><button type="button" id="bubble-send">📤 선생님께 보내기</button><button type="button" id="bubble-save" class="ghost">💾 그림 저장</button><button type="button" id="bubble-clear" class="ghost">🧽 새 도화지</button></div>
   <p class="status2" id="bubble-status" role="status">도화지를 꾹 누르면 방울이 커져요. 떠다니는 방울을 톡!</p>
  </div>
  <div class="panel2" data-panel="find" hidden>
@@ -121,7 +122,7 @@
 <script src="config.js?v=20261203"></script><script src="voice.js?v=1"></script>
 <script src="cartoon-core.js?v=1"></script>
 <script src="p2-core.js?v=2"></script>
-<script src="p2-bubble.js?v=3"></script>
+<script src="p2-bubble.js?v=4"></script>
 <script src="p2-hero.js?v=2"></script>
 <script src="p2-hide.js?v=2"></script>
 <script src="p2-change.js?v=2"></script>
