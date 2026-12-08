@@ -7,15 +7,50 @@ const cv=$('#bubble-canvas'),c=cv.getContext('2d'),W=cv.width,H=cv.height;
 const paper=document.createElement('canvas');paper.width=W;paper.height=H;const pc=paper.getContext('2d');
 const COLORS=[['#ff5c8a','분홍'],['#ff9f1c','주황'],['#ffd23f','노랑'],['#2ec4b6','초록'],['#3a86ff','파랑'],['#8f5cff','보라'],['rainbow','무지개']];
 const TOOLS=[['bubble','🫧 방울'],['eyes','👀 눈'],['mouth','👄 입'],['stem','🌿 줄기'],['legs','🦵 다리'],['sparkle','✨ 반짝']];
-const NAMES=[['flower','🌸 꽃밭'],['sea','🐟 바닷속'],['monster','👾 방울 괴물'],['sky','🎈 풍선 하늘'],['space','🪐 우주'],['family','👨‍👩‍👧 우리 가족']];
-const st={col:'#ff5c8a',tool:'bubble',name:''};
+const BGS=[['none','⬜ 배경 없음'],['flower','🌸 꽃밭'],['sea','🐟 바닷속'],['monster','👾 괴물 나라'],['sky','🎈 풍선 하늘'],['space','🪐 우주'],['home','🏠 우리 집']];
+const SIZES=[['s','🔹 작게',28],['m','🔵 보통',50],['l','🟣 크게',80],['free','👆 꾹 누른 만큼',0]];
+const st={col:'#ff5c8a',tool:'bubble',bg:'none',size:'m'};
+const sizeR=()=>SIZES.find(x=>x[0]===st.size)[2];
 const RB=['#ff5c8a','#ff9f1c','#ffd23f','#2ec4b6','#3a86ff','#8f5cff'];
 const colOf=()=>st.col==='rainbow'?pick(RB):st.col;
 P2.chips($('#bubble-colors'),COLORS.map(([k,n])=>[k,n,k==='rainbow'?'conic-gradient(#ff5c8a,#ffd23f,#2ec4b6,#3a86ff,#8f5cff,#ff5c8a)':k]),()=>st.col,v=>{st.col=v;if(st.tool!=='bubble'&&st.tool!=='sparkle'){st.tool='bubble';syncTool()}P2.tone(660,.08)});
 const syncTool=P2.chips($('#bubble-tools'),TOOLS,()=>st.tool,v=>{st.tool=v;P2.tone(520,.08);status(v==='bubble'?'꾹 누르면 방울이 커져요. 떠다니는 방울을 톡!':'방울 자국 위를 눌러 '+TOOLS.find(t=>t[0]===v)[1].slice(2)+' 도장을 찍어요.')});
-P2.chips($('#bubble-names'),NAMES,()=>st.name,v=>{st.name=v;const n=NAMES.find(x=>x[0]===v)[1].slice(2).trim();status(`내 그림은 ‘${n}’이에요!`);P2.say(`내 그림은 ${n}이에요`)});
+P2.chips($('#bubble-size'),SIZES.map(([k,n])=>[k,n]),()=>st.size,v=>{st.size=v;P2.tone(v==='s'?880:v==='l'?330:520,.1);status(v==='free'?'꾹 누르는 동안 방울이 점점 커져요.':`${SIZES.find(x=>x[0]===v)[1].slice(2).trim()} 방울을 불어요. 도화지를 톡 눌러 봐요.`);if(st.tool!=='bubble'){st.tool='bubble';syncTool()}});
+P2.chips($('#bubble-bg'),BGS,()=>st.bg,v=>{st.bg=v;drawBG();const n=bgName();status(v==='none'?'하얀 도화지로 바꿨어요.':`배경이 ‘${n}’(으)로 바뀌었어요!`);if(v!=='none')P2.say(`${n} 배경`);P2.magic()});
+const bgName=()=>BGS.find(x=>x[0]===st.bg)[1].slice(2).trim();
 const status=t=>$('#bubble-status').textContent=t;
-function clearPaper(){pc.fillStyle='#fffdf7';pc.fillRect(0,0,W,H);pc.strokeStyle='#e9e3ff';pc.lineWidth=1;for(let y=40;y<H;y+=40){pc.beginPath();pc.moveTo(0,y);pc.lineTo(W,y);pc.stroke()}}
+function clearPaper(){pc.clearRect(0,0,W,H)}
+// 배경 그림 (방울 자국이 잘 보이게 부드러운 색으로)
+const bgc=document.createElement('canvas');bgc.width=W;bgc.height=H;const b=bgc.getContext('2d');
+function sky(top,bot){const g=b.createLinearGradient(0,0,0,H);g.addColorStop(0,top);g.addColorStop(1,bot);b.fillStyle=g;b.fillRect(0,0,W,H)}
+function cloud(x,y,s,col='#ffffffdd'){b.fillStyle=col;b.beginPath();b.ellipse(x,y,60*s,22*s,0,0,Math.PI*2);b.ellipse(x+34*s,y-14*s,38*s,26*s,0,0,Math.PI*2);b.ellipse(x-30*s,y-8*s,30*s,20*s,0,0,Math.PI*2);b.fill()}
+function hills(cols,base){cols.forEach((col,i)=>{b.fillStyle=col;b.beginPath();b.moveTo(0,H);for(let x=0;x<=W;x+=20)b.lineTo(x,base+i*50-Math.sin(x/W*Math.PI*(2+i)+i)*40);b.lineTo(W,H);b.fill()})}
+function drawBG(){const k=st.bg;b.clearRect(0,0,W,H);let seed=7;const r=()=>(seed=(seed*9301+49297)%233280)/233280;
+ if(k==='none'){b.fillStyle='#fffdf7';b.fillRect(0,0,W,H);b.strokeStyle='#e9e3ff';b.lineWidth=1;for(let y=40;y<H;y+=40){b.beginPath();b.moveTo(0,y);b.lineTo(W,y);b.stroke()}return}
+ if(k==='flower'){sky('#bfe7ff','#f2fbff');b.fillStyle='#fff1a8';b.beginPath();b.arc(820,90,50,0,Math.PI*2);b.fill();cloud(200,90,1);cloud(560,70,.8);hills(['#c8efc0','#a8e2a0'],380);
+  for(let i=0;i<70;i++){const x=r()*W,y=430+r()*170,s=6+r()*6;b.strokeStyle='#5fb76b';b.lineWidth=2;b.beginPath();b.moveTo(x,y);b.lineTo(x,y+14);b.stroke();b.fillStyle=['#ffb3c7','#fff3a0','#ffffff','#d7c4ff'][i%4];for(let p=0;p<5;p++){const a=p*1.257;b.beginPath();b.arc(x+Math.cos(a)*s*.7,y+Math.sin(a)*s*.7,s*.55,0,Math.PI*2);b.fill()}b.fillStyle='#ffc94d';b.beginPath();b.arc(x,y,s*.4,0,Math.PI*2);b.fill()}}
+ if(k==='sea'){sky('#bfeaff','#6fc3e8');b.fillStyle='#ffffff22';for(let i=0;i<5;i++){b.beginPath();b.moveTo(120+i*180,0);b.lineTo(180+i*180,0);b.lineTo(60+i*200,H);b.lineTo(10+i*200,H);b.fill()}
+  b.fillStyle='#f3dfae';b.beginPath();b.moveTo(0,H);for(let x=0;x<=W;x+=20)b.lineTo(x,540-Math.sin(x/120)*14);b.lineTo(W,H);b.fill();
+  for(let i=0;i<9;i++){const x=40+i*110+r()*30;b.strokeStyle=['#4cb87a','#2f9e8f'][i%2];b.lineWidth=10;b.lineCap='round';b.beginPath();b.moveTo(x,560);b.bezierCurveTo(x-30,480,x+30,440,x,360+r()*60);b.stroke()}
+  b.strokeStyle='#ffffffaa';b.lineWidth=2;for(let i=0;i<24;i++){b.beginPath();b.arc(r()*W,r()*480,3+r()*8,0,Math.PI*2);b.stroke()}b.fillStyle='#ff9fb2';for(let i=0;i<4;i++)P2.star(b,100+i*240+r()*40,575,14,6)}
+ if(k==='monster'){sky('#f3d9ff','#ffe1f0');hills(['#d8c2ff','#c7f0d8'],400);
+  [[180,420,70,'#ffb3c7'],[480,380,90,'#b8f0ff'],[790,430,64,'#fff1a8']].forEach(([x,y,s,col])=>{b.fillStyle=col;b.beginPath();b.ellipse(x,y,s,s*.8,0,Math.PI,0);b.fill();b.fillStyle='#ffffffcc';for(let j=0;j<4;j++){b.beginPath();b.arc(x-s*.5+j*s*.35,y-s*.35-(j%2)*12,8,0,Math.PI*2);b.fill()}b.fillStyle='#f3ead8';b.fillRect(x-s*.18,y,s*.36,s*.6);
+   b.fillStyle='#fff';b.beginPath();b.arc(x-12,y+s*.25,7,0,Math.PI*2);b.arc(x+12,y+s*.25,7,0,Math.PI*2);b.fill();b.fillStyle='#5a4b8a';b.beginPath();b.arc(x-12,y+s*.27,3,0,Math.PI*2);b.arc(x+12,y+s*.27,3,0,Math.PI*2);b.fill()});
+  b.fillStyle='#ffffffaa';for(let i=0;i<20;i++)P2.star(b,r()*W,r()*300,4+r()*6,2,4)}
+ if(k==='sky'){sky('#a9dcff','#fff0f6');cloud(140,140,1.3);cloud(500,90,1);cloud(800,180,1.2);cloud(320,300,.9,'#ffffffaa');
+  for(let i=0;i<9;i++){const x=60+r()*840,y=230+r()*300,s=.5+r()*.5,col=['#ffb3c7','#fff3a0','#b8f0ff','#d7c4ff','#c8efc0'][i%5];b.strokeStyle='#ffffffcc';b.lineWidth=2;b.beginPath();b.moveTo(x,y+30*s);b.quadraticCurveTo(x+10,y+70*s,x-4,y+110*s);b.stroke();b.fillStyle=col;b.beginPath();b.ellipse(x,y,22*s,28*s,0,0,Math.PI*2);b.fill();b.fillStyle='#ffffff88';b.beginPath();b.ellipse(x-7*s,y-9*s,5*s,9*s,-.4,0,Math.PI*2);b.fill()}}
+ if(k==='space'){sky('#2c2766','#5b4fa8');b.fillStyle='#ffffff';for(let i=0;i<90;i++){b.globalAlpha=.4+r()*.6;b.beginPath();b.arc(r()*W,r()*H,r()*2.2,0,Math.PI*2);b.fill()}b.globalAlpha=1;
+  b.fillStyle='#ffcf8a';b.beginPath();b.arc(800,130,60,0,Math.PI*2);b.fill();b.strokeStyle='#ffe9c4';b.lineWidth=8;b.beginPath();b.ellipse(800,130,100,24,-.3,0,Math.PI*2);b.stroke();
+  b.fillStyle='#a8e6ff';b.beginPath();b.arc(140,470,90,0,Math.PI*2);b.fill();b.fillStyle='#7fd1a0';b.beginPath();b.ellipse(110,450,40,24,.4,0,Math.PI*2);b.ellipse(180,500,30,18,0,0,Math.PI*2);b.fill();
+  b.fillStyle='#fff6b0';for(let i=0;i<8;i++)P2.star(b,r()*W,r()*H,7+r()*6,3)}
+ if(k==='home'){b.fillStyle='#fff3e2';b.fillRect(0,0,W,H);b.fillStyle='#ffe6cc';for(let x=0;x<W;x+=60)b.fillRect(x,0,30,430);
+  b.fillStyle='#bfe7ff';b.fillRect(600,70,250,200);b.strokeStyle='#c98a5a';b.lineWidth=12;b.strokeRect(600,70,250,200);b.beginPath();b.moveTo(725,70);b.lineTo(725,270);b.moveTo(600,170);b.lineTo(850,170);b.stroke();b.fillStyle='#ffffffcc';b.beginPath();b.ellipse(680,120,40,14,0,0,Math.PI*2);b.fill();
+  b.fillStyle='#fffdf7';b.fillRect(120,90,200,150);b.strokeStyle='#ffb3c7';b.lineWidth=10;b.strokeRect(120,90,200,150);b.fillStyle='#ffd23f';b.beginPath();b.arc(170,140,18,0,Math.PI*2);b.fill();b.fillStyle='#9fd9a8';b.beginPath();b.moveTo(130,230);b.lineTo(200,160);b.lineTo(260,230);b.fill();
+  b.fillStyle='#e8c39a';b.fillRect(0,430,W,170);b.strokeStyle='#d6ab7c';b.lineWidth=3;for(let y=470;y<H;y+=40){b.beginPath();b.moveTo(0,y);b.lineTo(W,y);b.stroke()}
+  b.fillStyle='#ffb3c7';b.beginPath();b.roundRect(300,350,300,110,30);b.fill();b.fillStyle='#ff9fb8';b.beginPath();b.roundRect(280,330,60,130,24);b.roundRect(560,330,60,130,24);b.fill();b.fillStyle='#c9e7ff';b.beginPath();b.ellipse(450,520,200,40,0,0,Math.PI*2);b.fill()}
+}
+drawBG();
+function composite(){const out=document.createElement('canvas');out.width=W;out.height=H;const k=out.getContext('2d');k.drawImage(bgc,0,0);k.drawImage(paper,0,0);return out}
 clearPaper();
 const bubbles=[],parts=[];let grow=null;
 function splat(b){const {x,y,r,col}=b;pc.save();
@@ -35,22 +70,22 @@ function stamp(x,y){const t=st.tool,k=pc;k.save();k.lineCap='round';k.lineJoin='
  k.restore();P2.tone(700,.07,'triangle')}
 cv.addEventListener('pointerdown',e=>{e.preventDefault();cv.setPointerCapture?.(e.pointerId);const p=P2.point(cv,e);
  for(let i=bubbles.length-1;i>=0;i--){const b=bubbles[i];if(Math.hypot(p.x-b.x,p.y-b.y)<b.r+8){popBubble(i);return}}
- if(st.tool==='bubble'){grow={x:p.x,y:p.y,r:14,col:colOf(),t0:performance.now()};P2.tone(300,.4,'sine',.03,0,600)}else stamp(p.x,p.y)});
+ if(st.tool==='bubble'){grow={x:p.x,y:p.y,r:sizeR()||14,col:colOf(),t0:performance.now(),fixed:!!sizeR()};P2.tone(300,.4,'sine',.03,0,600)}else stamp(p.x,p.y)});
 cv.addEventListener('pointermove',e=>{if(grow){const p=P2.point(cv,e);grow.x=p.x;grow.y=p.y}});
-const release=()=>{if(!grow)return;const b=grow;grow=null;bubbles.push({...b,vx:rand(-.6,.6),vy:-rand(.5,1.1),ph:rand(0,9),age:0,life:rand(6,10)});P2.tone(520,.1,'sine',.04,0,780)};
+const release=()=>{if(!grow)return;const g=grow;grow=null;bubbles.push({...g,vx:rand(-.6,.6),vy:-rand(.5,1.1),ph:rand(0,9),age:0,life:rand(6,10)});P2.tone(520,.1,'sine',.04,0,780)};
 cv.addEventListener('pointerup',release);cv.addEventListener('pointercancel',release);
 function popBubble(i){const b=bubbles.splice(i,1)[0];splat(b);P2.pop();P2.burst(parts,b.x,b.y,14,[b.col,'#fff','#ffd23f'])}
-$('#bubble-blow').onclick=()=>{for(let i=0;i<6;i++){const col=colOf();bubbles.push({x:90+rand(-10,10),y:H-90,r:rand(22,60),col,vx:rand(1.6,4),vy:-rand(1,2.4),ph:rand(0,9),age:0,life:rand(5,9)})}P2.tone(200,.5,'sine',.05,0,500);status('방울이 날아가요! 톡톡 터뜨려 봐요.')};
+$('#bubble-blow').onclick=()=>{for(let i=0;i<6;i++){const col=colOf();const R0=sizeR();bubbles.push({x:90+rand(-10,10),y:H-90,r:R0?R0*rand(.85,1.15):rand(22,60),col,vx:rand(1.6,4),vy:-rand(1,2.4),ph:rand(0,9),age:0,life:rand(5,9)})}P2.tone(200,.5,'sine',.05,0,500);status('방울이 날아가요! 톡톡 터뜨려 봐요.')};
 $('#bubble-clear').onclick=()=>{clearPaper();bubbles.length=0;status('새 도화지예요. 방울을 불어 봐요!')};
-$('#bubble-send').onclick=()=>{const out=document.createElement('canvas');out.width=W;out.height=H;out.getContext('2d').drawImage(paper,0,0);const n=st.name?NAMES.find(x=>x[0]===st.name)[1].slice(2).trim():'비눗방울 그림';P2.submit({topic:'bubble',kind:'paint',canvas:out,title:n,status:$('#bubble-status')})};
-$('#bubble-save').onclick=()=>{const out=document.createElement('canvas');out.width=W;out.height=H;out.getContext('2d').drawImage(paper,0,0);const n=st.name?NAMES.find(x=>x[0]===st.name)[1]:'🫧 비눗방울 그림';P2.save(out,'bubble-picture.png',n);P2.addStar();status('그림을 저장했어요. 별 하나 받았어요! ⭐')};
+$('#bubble-send').onclick=()=>{const out=composite();const n=st.bg==='none'?'비눗방울 그림':bgName()+' 방울 그림';P2.submit({topic:'bubble',kind:'paint',canvas:out,title:n,status:$('#bubble-status')})};
+$('#bubble-save').onclick=()=>{const out=composite();const n=st.bg==='none'?'🫧 비눗방울 그림':'🫧 '+bgName()+' 방울 그림';P2.save(out,'bubble-picture.png',n);P2.addStar();status('그림을 저장했어요. 별 하나 받았어요! ⭐')};
 function wand(t){// 왼쪽 아래 방울 부는 막대
  c.save();c.translate(90,H-90);c.rotate(-.5+Math.sin(t*2)*.05);c.strokeStyle='#8f5cff';c.lineWidth=10;c.lineCap='round';c.beginPath();c.moveTo(0,22);c.lineTo(0,110);c.stroke();c.strokeStyle='#ffd23f';c.lineWidth=7;c.beginPath();c.arc(0,0,22,0,Math.PI*2);c.stroke();c.restore()}
-P2.loop('bubble','paint',(t,dt)=>{c.drawImage(paper,0,0);wand(t);
+P2.loop('bubble','paint',(t,dt)=>{c.drawImage(bgc,0,0);c.drawImage(paper,0,0);wand(t);
  for(let i=bubbles.length-1;i>=0;i--){const b=bubbles[i];b.age+=dt;b.x+=(b.vx+Math.sin(t*1.3+b.ph)*.5)*dt*60;b.y+=b.vy*dt*60;b.vx*=.995;b.vy=Math.max(b.vy*.995,-1.2);
   if(b.x<b.r||b.x>W-b.r)b.vx*=-1;b.x=Math.max(b.r,Math.min(W-b.r,b.x));if(b.y<b.r){b.y=b.r;b.vy=Math.abs(b.vy)*.3}
   if(b.age>b.life){popBubble(i);continue}P2.bubble(c,b.x,b.y,b.r,b.col,t*3+b.ph)}
- if(grow){grow.r=Math.min(95,14+(performance.now()-grow.t0)/14);P2.bubble(c,grow.x,grow.y,grow.r,grow.col,t*6)}
+ if(grow){if(!grow.fixed)grow.r=Math.min(110,14+(performance.now()-grow.t0)/14);P2.bubble(c,grow.x,grow.y,grow.r,grow.col,t*6)}
  P2.drawParts(c,parts,dt)});
 
 // ════════ 방울 속 그림 찾기 ════════
