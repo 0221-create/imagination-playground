@@ -5,7 +5,7 @@ const {$,rand,pick}=P2;
 // ════════ 방울 그림 그리기 ════════
 const cv=$('#bubble-canvas'),c=cv.getContext('2d'),W=cv.width,H=cv.height;
 const paper=document.createElement('canvas');paper.width=W;paper.height=H;const pc=paper.getContext('2d');
-const COLORS=[['#ff5c8a','분홍'],['#ff9f1c','주황'],['#ffd23f','노랑'],['#2ec4b6','초록'],['#3a86ff','파랑'],['#8f5cff','보라'],['rainbow','무지개']];
+const COLORS=[['#e63946','빨강'],['#ff5c8a','분홍'],['#ff9f1c','주황'],['#ffd23f','노랑'],['#9bdc28','연두'],['#2ec4b6','초록'],['#4cc9f0','하늘'],['#3a86ff','파랑'],['#8f5cff','보라'],['#9c6644','갈색'],['#2b2d42','검정'],['rainbow','무지개']];
 const TOOLS=[['bubble','🫧 방울'],['pen','✏️ 그리기'],['eyes','👀 눈'],['mouth','👄 입'],['stem','🌿 줄기'],['legs','🦵 다리'],['sparkle','✨ 반짝']];
 const EYES=[['round','⚫ 동그란 눈'],['shine','✨ 반짝 눈'],['happy','😊 웃는 눈'],['wink','😉 윙크'],['sleepy','😪 졸린 눈'],['heart','😍 하트 눈'],['angry','😠 화난 눈']];
 const MOUTHS=[['smile','🙂 방긋'],['laugh','😆 하하'],['oh','😮 놀란 입'],['tongue','😛 메롱'],['sad','🙁 시무룩'],['teeth','👹 이빨 괴물'],['kiss','😙 쪽']];
