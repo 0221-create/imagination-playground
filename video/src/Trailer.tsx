@@ -119,8 +119,19 @@ const Good: React.FC = () => {
 					<Benefit key={h} delay={24 + i * 34} emoji={e} head={h} desc={d} bg={bg} />
 					))}
 				</div>
+				<GoodLine />
 			</AbsoluteFill>
 		</AbsoluteFill>
+	);
+};
+const GoodLine: React.FC = () => {
+	const v = usePop(150);
+	return (
+		<div style={{marginTop: 54, opacity: Math.min(1, v * 1.4), transform: `translateY(${(1 - v) * 40}px) scale(${0.9 + v * 0.1})`}}>
+			<Chip bg={C.sun} size={50}>
+				✨ 실제 수업에서 할 수 없는 상상 활동을 이곳에서 실현해봐요
+			</Chip>
+		</div>
 	);
 };
 const Benefit: React.FC<{delay: number; emoji: string; head: string; desc: string; bg: string}> = ({delay, emoji, head, desc, bg}) => {
@@ -322,7 +333,7 @@ const Ending: React.FC = () => {
 const ALL_TEXT =
 	'두근두근 상상 놀이터 초등 1학년 「상상」 수업 놀이터 누가 쓰나요? 1학년 어린이 선생님 글을 다 몰라도 듣고 누르며 놀아요 그리고, 만들고, 게임하며 상상해요 모은 별로 신나게 도전해요 8가지 상상 수업 활동과 활동지 온라인 학급으로 작품을 받아요 한마디 남기고 우리 반에 전시해요 무엇이 좋을까요? 설치 없이 바로 주소 하나로 교실 컴퓨터·태블릿 어디서나 듣고 누르는 놀이 안내 음성, 진짜 동물 소리, 별 모으기 8가지 상상 주제 주제마다 만들기 활동과 게임이 함께 우리 반이 함께 선생님께 보내고 전시관·무대에서 같이 봐요 상상 놀이터 1 2 네 가지 상상 수업 새로 나온 놀이와 게임 ' +
 	[...ONE, ...TWO].map((s) => s.chip + s.head + s.desc).join(' ') +
-	' 우리 반과 함께해요 만들기 선생님께 보내기 확인·한마디 우리 반 전시 현실에서 이루어질 수 없는 상상을 상상 놀이터에서 실현해요 오늘은 어떤 상상을 해 볼까요? 0221-create.github.io/imagination-playground ✔ → 「」';
+	' 실제 수업에서 할 수 없는 상상 활동을 이곳에서 실현해봐요 ✨ 우리 반과 함께해요 만들기 선생님께 보내기 확인·한마디 우리 반 전시 현실에서 이루어질 수 없는 상상을 상상 놀이터에서 실현해요 오늘은 어떤 상상을 해 볼까요? 0221-create.github.io/imagination-playground ✔ → 「」';
 waitForFonts(ALL_TEXT);
 
 const seq = (k: keyof typeof T) => ({from: T[k][0], durationInFrames: T[k][1] - T[k][0]});
