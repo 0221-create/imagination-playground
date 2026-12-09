@@ -18,6 +18,7 @@ const Intro: React.FC = () => {
 		['11월 26일', '첫 버전'],
 		['12월 3일', '수업 4개 · 우리 반'],
 		['12월 6일', '상상 놀이터 2'],
+		['12월 8일', '방울 그림 다듬기'],
 		['12월 9일', '지금 모습'],
 	];
 	return (
@@ -33,7 +34,7 @@ const Intro: React.FC = () => {
 				</Title>
 				<div style={{display: 'flex', alignItems: 'center', gap: 14, marginTop: 10}}>
 					{marks.map(([d, t], i) => (
-						<Mark key={d} delay={70 + i * 26} date={d} text={t} last={i === marks.length - 1} />
+						<Mark key={d} delay={70 + i * 22} date={d} text={t} last={i === marks.length - 1} />
 					))}
 				</div>
 				<IntroLine />
@@ -206,7 +207,7 @@ const Thumb: React.FC<{s: Step; delay: number}> = ({s, delay}) => {
 };
 
 waitForFonts(
-	[APP_NAME, URL, 'AI와 함께 만든 과정 11월 26일 12월 3일 6일 9일 첫 버전 수업 4개 · 우리 반 상상 놀이터 2 지금 모습 고치기 전 → 고친 후, 바꾼 가지를 볼게요 내가 AI에게 한 요청 바꾼 이유 AI가 처음 준 것 내가 바꾼 것 에서 시작해 1학년 눈높이로 하나씩 고쳤어요 “” () / 0123456789', ...STEPS.flatMap((s) => [s.title, s.first, s.changed, s.why, ...s.asks])].join(' '),
+	[APP_NAME, URL, 'AI와 함께 만든 과정 11월 26일 12월 3일 6일 8일 9일 방울 그림 다듬기 첫 버전 수업 4개 · 우리 반 상상 놀이터 2 지금 모습 고치기 전 → 고친 후, 바꾼 가지를 볼게요 내가 AI에게 한 요청 바꾼 이유 AI가 처음 준 것 내가 바꾼 것 에서 시작해 1학년 눈높이로 하나씩 고쳤어요 “” () / 0123456789', ...STEPS.flatMap((s) => [s.title, s.first, s.changed, s.why, ...s.asks])].join(' '),
 );
 
 export const Process: React.FC = () => (
