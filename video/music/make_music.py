@@ -2,13 +2,17 @@
 120 BPM, 60초, C-G-Am-F 진행 + 장면이 바뀔 때 '뽁' 방울 소리.
 실행: python3 music/make_music.py  →  public/music.wav
 """
+import sys
 import wave
 import numpy as np
 
 SR = 44100
 BPM = 120
 BEAT = 60 / BPM
-DUR = 60.0
+# 사용법: python3 music/make_music.py [길이(초)] [저장 파일] [뽁 소리 시각들(쉼표)]
+DUR = float(sys.argv[1]) if len(sys.argv) > 1 else 60.0
+OUT = sys.argv[2] if len(sys.argv) > 2 else 'public/music.wav'
+CUES = [float(x) for x in sys.argv[3].split(',')] if len(sys.argv) > 3 else [0.4, 4.5, 11, 19, 33, 48, 55]
 N = int(SR * DUR)
 out = np.zeros(N)
 
@@ -85,7 +89,8 @@ for b in range(bars):
             hat = np.diff(hat, prepend=0) * np.exp(-np.arange(len(hat)) / SR * 90) * 0.05
             add(t0 + k * BEAT + BEAT / 2, hat)
     # 멜로디 (가운데 부분은 B 멜로디)
-    mel = (MELODY_B if 14 <= b < 22 else MELODY)[b % 4]
+    use_b = (14 <= b < 22) if DUR == 60 else (b // 8) % 2 == 1
+    mel = (MELODY_B if use_b else MELODY)[b % 4]
     if not outro:
         for k, nme in enumerate(mel):
             if nme:
@@ -102,7 +107,7 @@ def pop():
     t = np.arange(int(0.12 * SR)) / SR
     f = 900 * np.exp(-t * 14) + 300
     return np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t * 30) * 0.3
-for s in [0.4, 4.5, 11, 19, 33, 48, 55]:
+for s in CUES:
     add(s, pop())
 
 # 시작·끝 페이드, 정규화
@@ -112,9 +117,9 @@ out[:int(0.3 * SR)] *= np.linspace(0, 1, int(0.3 * SR))
 out = out / np.max(np.abs(out)) * 0.8
 pcm = (out * 32767).astype(np.int16)
 stereo = np.repeat(pcm[:, None], 2, axis=1)
-with wave.open('public/music.wav', 'wb') as w:
+with wave.open(OUT, 'wb') as w:
     w.setnchannels(2)
     w.setsampwidth(2)
     w.setframerate(SR)
     w.writeframes(stereo.tobytes())
-print('public/music.wav', DUR, 's')
+print(OUT, DUR, 's')

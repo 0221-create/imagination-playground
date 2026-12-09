@@ -2,12 +2,13 @@
   "name": "imagination-playground-trailer",
   "private": true,
   "version": "1.0.0",
-  "description": "두근두근 상상 놀이터 1분 소개 영상 (Remotion)",
+  "description": "두근두근 상상 놀이터 소개 영상 (Remotion): 1분 트레일러, 만든 과정 소개",
   "scripts": {
     "music": "python3 music/make_music.py",
     "studio": "remotion studio src/index.ts",
     "still": "remotion still src/index.ts Trailer",
-    "render": "python3 music/make_music.py && remotion render src/index.ts Trailer out/trailer.mp4 --codec=h264 --crf=20"
+    "render": "python3 music/make_music.py && remotion render src/index.ts Trailer out/trailer.mp4 --codec=h264 --crf=20",
+    "render:process": "python3 music/make_music.py 140 public/music-process.wav 0.4,10,30,50,70,90,110,130 && remotion render src/index.ts Process out/process.mp4 --codec=h264 --crf=20"
   },
   "dependencies": {
     "@fontsource/gowun-dodum": "^5.3.1",
