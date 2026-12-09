@@ -1,0 +1,21 @@
+{
+  "name": "imagination-playground-trailer",
+  "private": true,
+  "version": "1.0.0",
+  "description": "두근두근 상상 놀이터 1분 소개 영상 (Remotion)",
+  "scripts": {
+    "music": "python3 music/make_music.py",
+    "studio": "remotion studio src/index.ts",
+    "still": "remotion still src/index.ts Trailer",
+    "render": "python3 music/make_music.py && remotion render src/index.ts Trailer out/trailer.mp4 --codec=h264 --crf=20"
+  },
+  "dependencies": {
+    "@fontsource/gowun-dodum": "^5.3.1",
+    "@fontsource/jua": "^5.3.1",
+    "@remotion/cli": "^4.0.549",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "remotion": "^4.0.549",
+    "three": "^0.160.0"
+  }
+}
