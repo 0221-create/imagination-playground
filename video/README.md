@@ -37,6 +37,7 @@ npm run studio        # 브라우저에서 미리 보며 고치기
 - 자막: ‘내가 AI에게 한 요청’ 말풍선이 차례로 나오고, 마지막에 ‘바꾼 이유’가 나와요.
 - 내용 고치기: `src/process-data.ts` (요청 문장, 체크리스트 문장, 날짜)
 - 사진: `public/process/` (screenshots 폴더에서 복사)
+- 배경 음악: `music/make_music_process.py`가 만드는 느린 오르골·피아노 곡 (항목이 바뀔 때 종소리)
 
 ```bash
 npm run render:process   # out/process.mp4

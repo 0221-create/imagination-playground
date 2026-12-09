@@ -211,7 +211,7 @@ waitForFonts(
 
 export const Process: React.FC = () => (
 	<AbsoluteFill style={{background: C.sky}}>
-		<Audio src={staticFile('music-process.wav')} volume={0.45} />
+		<Audio src={staticFile('music-process.wav')} volume={0.6} />
 		<Sequence durationInFrames={INTRO}>
 			<Fade dur={INTRO} inF={0} outF={10}>
 				<Intro />
