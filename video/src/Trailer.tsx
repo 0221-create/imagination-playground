@@ -321,7 +321,7 @@ const seq = (k: keyof typeof T) => ({from: T[k][0], durationInFrames: T[k][1] - 
 
 export const Trailer: React.FC = () => (
 	<AbsoluteFill style={{background: C.sky}}>
-		<Audio src={staticFile('music.wav')} />
+		<Audio src={staticFile('music-trailer.wav')} />
 		<Sequence {...seq('open')}>
 			<Fade dur={135} inF={0}>
 				<Opening />

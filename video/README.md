@@ -32,11 +32,11 @@
 ```bash
 cd video
 npm install
-npm run render        # 배경 음악(music/make_music.py)을 만들고 out/trailer.mp4로 렌더
+npm run render        # 배경 음악(music/make_music_trailer.py)을 만들고 out/trailer.mp4로 렌더
 npm run studio        # 브라우저에서 미리 보며 고치기
 ```
 - 화면 사진은 `public/shots/`에 있어요(사이트를 직접 찍은 것). 사이트가 바뀌면 다시 찍어 바꿔 넣으면 돼요.
-- 배경 음악은 `music/make_music.py`가 직접 만드는 곡이라 저작권 걱정이 없어요.
+- 배경 음악은 `music/make_music_trailer.py`가 직접 만드는 신나는 마림바·실로폰 곡이라 저작권 걱정이 없어요. (처음 쓰던 곡은 `music/make_music.py`)
 - 글꼴: Jua, Gowun Dodum (SIL Open Font License, @fontsource).
 
 ## 만든 과정 소개 영상 (2분 20초)
