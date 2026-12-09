@@ -49,15 +49,17 @@ const TALKERS=[
  {e:'🐷',n:'돼지',x:560,y:445,snd:'pig',lines:['진흙 놀이는 정말 재미있어요!','맛있는 사과를 친구들과 나눠 먹었어요.','{H}님, 우리 같이 숨바꼭질 할래요?']}];
 const talk={i:-1,text:'',t:0,count:{}};
 // 진짜 동물 소리 (Wikimedia Commons, 저작자 표시는 아래쪽에 있어요)
-const SOUND_URL={bird:'c/c8/Passer_domesticus_-_House_Sparrow_XC433158.mp3',dog:'a/a2/Barking_of_a_dog.ogg',frog:'9/9f/Single_Frog_Croak.oga',cat:'6/62/Meow.ogg',cow:'4/48/Mudchute_cow_1.ogg',pig:'7/73/Mudchute_pig_1.ogg'};
-const SOUND_MAX={bird:2.4,dog:2,frog:2.2,cat:2,cow:2.2,pig:1};
+const SOUND_URL={bird:'8/83/Passer_montanus.ogg',dog:'a/a2/Barking_of_a_dog.ogg',frog:'9/9f/Single_Frog_Croak.oga',cat:'6/62/Meow.ogg',cow:'4/48/Mudchute_cow_1.ogg',pig:'7/73/Mudchute_pig_1.ogg'};
+const SOUND_MAX={bird:2.3,dog:.75,frog:2.2,cat:2,cow:2.2,pig:1};
+const SOUND_GAIN={bird:3.2};// 작게 녹음된 소리는 크게
 const audios={};
-function loadSounds(){for(const[k,u]of Object.entries(SOUND_URL))if(!audios[k]){const a=new Audio('https://upload.wikimedia.org/wikipedia/commons/'+u);a.preload='auto';a.ok=true;a.onerror=()=>a.ok=false;audios[k]=a}}
+function loadSounds(){for(const[k,u]of Object.entries(SOUND_URL))if(!audios[k]){const a=new Audio();a.crossOrigin='anonymous';a.src='https://upload.wikimedia.org/wikipedia/commons/'+u;a.preload='auto';a.ok=true;a.onerror=()=>a.ok=false;audios[k]=a}}
 if(hero.power==='talk')setTimeout(loadSounds,500);
 let stopT=0;
 function playAnimal(kind){if(!sound)return 0;loadSounds();Object.values(audios).forEach(x=>{x.pause()});clearTimeout(stopT);const a=audios[kind];
  const fallback=()=>{animalSound(kind);return 1.2};if(!a.ok)return fallback();
- try{a.currentTime=0;a.volume=1;const pr=a.play();if(pr)pr.catch(()=>animalSound(kind));if(kind==='pig')setTimeout(()=>{try{a.currentTime=0;a.play().catch(()=>{})}catch{}},450)}catch{return fallback()}
+ try{if(SOUND_GAIN[kind]&&!a.boost){const ctx=P2.audio();if(ctx){try{const src=ctx.createMediaElementSource(a),g=ctx.createGain();g.gain.value=SOUND_GAIN[kind];src.connect(g);g.connect(ctx.destination);a.boost=true}catch{}}}
+ a.currentTime=0;a.volume=1;const pr=a.play();if(pr)pr.catch(()=>animalSound(kind));if(kind==='pig')setTimeout(()=>{try{a.currentTime=0;a.play().catch(()=>{})}catch{}},450)}catch{return fallback()}
  const max=SOUND_MAX[kind];stopT=setTimeout(()=>{let v=1;const f=setInterval(()=>{v-=.2;if(v<=0){clearInterval(f);a.pause()}else a.volume=Math.max(0,v)},50)},max*1000-250);return max+(kind==='pig'?.4:0)}
 function animalSound(kind){const T=P2.tone;
  if(kind==='bird'){for(let i=0;i<3;i++)T(2600,.07,'sine',.07,i*.13,3800)}
