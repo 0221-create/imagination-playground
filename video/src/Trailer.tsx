@@ -1,5 +1,5 @@
 import React from 'react';
-import {AbsoluteFill, Audio, interpolate, Sequence, staticFile, useCurrentFrame} from 'remotion';
+import {AbsoluteFill, Audio, Img, interpolate, Sequence, staticFile, useCurrentFrame} from 'remotion';
 import {waitForFonts} from './fonts';
 import {Body, Bubble, BubbleField, C, Chip, Fade, Logo, Screen, SkyBG, Title, usePop} from './parts';
 
@@ -18,38 +18,37 @@ export const TRAILER_FRAMES = 1800;
 // ── 1. 시작: 로고 ──
 const Opening: React.FC = () => {
 	const f = useCurrentFrame();
-	const p = usePop(6, 9);
-	const s = usePop(30);
-	const L = usePop(44, 12),
-		R = usePop(58, 12);
-	const drift = interpolate(f, [0, 135], [0, 1]);
-	// 위에는 로고, 아래에는 놀이터 1·2의 실제 첫 화면이 아래에서 톡톡 올라와요
-	const card = (src: string, label: string, v: number, side: -1 | 1) => (
-		<div style={{position: 'relative', transform: `translateY(${(1 - v) * 700}px) rotate(${side * (4 - drift * 1.5)}deg) scale(${0.97 + drift * 0.04})`}}>
-			<Screen src={src} dur={135} width={820} zoom={1.02} focus={[50, 30]} />
-			<div style={{position: 'absolute', top: -30, left: '50%', transform: 'translateX(-50%)'}}>
-				<Chip bg={side < 0 ? '#ffe39a' : '#e3dcff'} size={40}>
-					{label}
-				</Chip>
-			</div>
-		</div>
-	);
+	const p = usePop(8, 9);
+	const s = usePop(38);
+	const n1 = usePop(62),
+		n2 = usePop(74);
+	const zoom = interpolate(f, [0, 135], [1.0, 1.08]);
 	return (
 		<AbsoluteFill>
-			<SkyBG />
-			<BubbleField count={16} seed="open" emoji />
-			<AbsoluteFill style={{alignItems: 'center', paddingTop: 70}}>
-				<div style={{transform: `scale(${p}) rotate(${(1 - p) * -10}deg)`}}>
-					<Logo scale={1.2} />
+			{/* 배경: 사이트 머리 그림의 3D 상상 놀이터 */}
+			<AbsoluteFill style={{overflow: 'hidden'}}>
+				<Img src={staticFile('opening-bg.jpg')} style={{width: '100%', height: '100%', objectFit: 'cover', transform: `scale(${zoom})`, transformOrigin: '50% 60%'}} />
+			</AbsoluteFill>
+			<AbsoluteFill style={{background: 'linear-gradient(180deg, #ffffff00 0%, #ffffff22 45%, #ffffff00 70%)'}} />
+			<BubbleField count={10} seed="open" emoji />
+			<AbsoluteFill style={{alignItems: 'center', paddingTop: 120, flexDirection: 'column', gap: 40}}>
+				<div style={{transform: `scale(${p})`}}>
+					<Logo scale={1.15} />
 				</div>
-				<div style={{marginTop: 36, opacity: s, transform: `translateY(${(1 - s) * 30}px)`}}>
-					<Chip bg={C.sun} size={48}>
+				<div style={{opacity: s, transform: `translateY(${(1 - s) * 30}px)`}}>
+					<Chip bg="#fff" size={46}>
 						초등 1학년 「상상」 수업 놀이터
 					</Chip>
 				</div>
-				<div style={{display: 'flex', gap: 70, marginTop: 70}}>
-					{card('p1-home', '상상 놀이터 1', L, -1)}
-					{card('p2-home', '상상 놀이터 2', R, 1)}
+				<div style={{display: 'flex', gap: 40, marginTop: 4}}>
+					{[
+						['1', n1],
+						['2', n2],
+					].map(([t, v]) => (
+						<Bubble key={t as string} size={150} x={0} y={0} style={{position: 'relative', left: 0, top: 0, transform: `scale(${v})`, border: `5px solid ${C.ink}`, fontFamily: "'Jua'", color: '#fff', fontSize: 90, WebkitTextStroke: `7px ${C.ink}`, paintOrder: 'stroke fill', background: 'radial-gradient(circle at 32% 28%, #ffffffee 0 9%, transparent 11%), radial-gradient(circle at 50% 50%, #c9f3ffcc 55%, #9be7ffdd 72%, #ffc2e2ee 88%, #ffe66d 100%)'}}>
+							{t as string}
+						</Bubble>
+					))}
 				</div>
 			</AbsoluteFill>
 		</AbsoluteFill>
