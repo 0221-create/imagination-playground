@@ -41,13 +41,24 @@ P2.drawHero=(k,t,cx,floor,s=1,h=hero)=>{const save=hero;hero=h;k.save();k.transl
 const cv=$('#hero-canvas'),c=cv.getContext('2d'),W=cv.width,H=cv.height,parts=[];
 // ── 동물과 말하는 힘: 동물을 누르면 소리와 말주머니 ──
 const TALKERS=[
- {e:'🐦',n:'새',x:110,y:150,snd:'bird',lines:['짹짹! {H}님, 우리 둥지가 높은 나무에 있어요. 아기 새들이 날기 연습을 해요!','짹짹! 하늘 위에서 보면 마을이 아주 작아 보여요.','짹짹! 아침마다 노래를 불러서 친구들을 깨워 줘요.']},
- {e:'🐶',n:'강아지',x:150,y:320,snd:'dog',lines:['멍멍! 공 던지기 놀이 할래요? 저는 공을 제일 잘 잡아요!','멍멍! {H}님, 제 친구 고양이가 길을 잃었대요. 같이 찾아 줄래요?','멍멍! 산책 가는 시간이 제일 기다려져요.']},
- {e:'🐸',n:'개구리',x:250,y:445,snd:'frog',lines:['개굴개굴! 비 오는 날이 제일 신나요. 웅덩이에서 첨벙첨벙!','개굴! 연못이 깨끗해지면 친구들이 더 많이 놀러 와요.','개굴개굴! 저는 올챙이였을 때 꼬리가 있었어요.']},
- {e:'🐱',n:'고양이',x:690,y:150,snd:'cat',lines:['야옹~ 햇볕 드는 창가에서 낮잠 자는 게 제일 좋아요.','야옹! 높은 데 올라가면 내려오기가 무서워요. 도와줄 거죠?','야옹~ {H}님 망토가 정말 멋져요!']},
- {e:'🐮',n:'소',x:650,y:320,snd:'cow',lines:['음메~ 넓은 풀밭에서 풀을 먹으면 배가 든든해요.','음메! {H}님은 어떤 초능력이 제일 좋아요?','음메~ 친구들과 나란히 서서 구름 구경을 해요.']},
- {e:'🐷',n:'돼지',x:560,y:445,snd:'pig',lines:['꿀꿀! 진흙 놀이는 정말 재미있어요!','꿀꿀! 맛있는 사과를 친구들과 나눠 먹었어요.','꿀꿀! {H}님, 우리 같이 숨바꼭질 할래요?']}];
+ {e:'🐦',n:'새',x:110,y:150,snd:'bird',lines:['{H}님, 우리 둥지가 높은 나무에 있어요. 아기 새들이 날기 연습을 해요!','하늘 위에서 보면 마을이 아주 작아 보여요.','아침마다 노래를 불러서 친구들을 깨워 줘요.']},
+ {e:'🐶',n:'강아지',x:150,y:320,snd:'dog',lines:['공 던지기 놀이 할래요? 저는 공을 제일 잘 잡아요!','{H}님, 제 친구 고양이가 길을 잃었대요. 같이 찾아 줄래요?','산책 가는 시간이 제일 기다려져요.']},
+ {e:'🐸',n:'개구리',x:250,y:445,snd:'frog',lines:['비 오는 날이 제일 신나요. 웅덩이에서 첨벙첨벙!','연못이 깨끗해지면 친구들이 더 많이 놀러 와요.','저는 올챙이였을 때 꼬리가 있었어요.']},
+ {e:'🐱',n:'고양이',x:690,y:150,snd:'cat',lines:['햇볕 드는 창가에서 낮잠 자는 게 제일 좋아요.','높은 데 올라가면 내려오기가 무서워요. 도와줄 거죠?','{H}님 망토가 정말 멋져요!']},
+ {e:'🐮',n:'소',x:650,y:320,snd:'cow',lines:['넓은 풀밭에서 풀을 먹으면 배가 든든해요.','{H}님은 어떤 초능력이 제일 좋아요?','친구들과 나란히 서서 구름 구경을 해요.']},
+ {e:'🐷',n:'돼지',x:560,y:445,snd:'pig',lines:['진흙 놀이는 정말 재미있어요!','맛있는 사과를 친구들과 나눠 먹었어요.','{H}님, 우리 같이 숨바꼭질 할래요?']}];
 const talk={i:-1,text:'',t:0,count:{}};
+// 진짜 동물 소리 (Wikimedia Commons, 저작자 표시는 아래쪽에 있어요)
+const SOUND_URL={bird:'c/c8/Passer_domesticus_-_House_Sparrow_XC433158.mp3',dog:'a/a2/Barking_of_a_dog.ogg',frog:'9/9f/Single_Frog_Croak.oga',cat:'6/62/Meow.ogg',cow:'4/48/Mudchute_cow_1.ogg',pig:'7/73/Mudchute_pig_1.ogg'};
+const SOUND_MAX={bird:2.4,dog:2,frog:2.2,cat:2,cow:2.2,pig:1};
+const audios={};
+function loadSounds(){for(const[k,u]of Object.entries(SOUND_URL))if(!audios[k]){const a=new Audio('https://upload.wikimedia.org/wikipedia/commons/'+u);a.preload='auto';a.ok=true;a.onerror=()=>a.ok=false;audios[k]=a}}
+if(hero.power==='talk')setTimeout(loadSounds,500);
+let stopT=0;
+function playAnimal(kind){if(!sound)return 0;loadSounds();Object.values(audios).forEach(x=>{x.pause()});clearTimeout(stopT);const a=audios[kind];
+ const fallback=()=>{animalSound(kind);return 1.2};if(!a.ok)return fallback();
+ try{a.currentTime=0;a.volume=1;const pr=a.play();if(pr)pr.catch(()=>animalSound(kind));if(kind==='pig')setTimeout(()=>{try{a.currentTime=0;a.play().catch(()=>{})}catch{}},450)}catch{return fallback()}
+ const max=SOUND_MAX[kind];stopT=setTimeout(()=>{let v=1;const f=setInterval(()=>{v-=.2;if(v<=0){clearInterval(f);a.pause()}else a.volume=Math.max(0,v)},50)},max*1000-250);return max+(kind==='pig'?.4:0)}
 function animalSound(kind){const T=P2.tone;
  if(kind==='bird'){for(let i=0;i<3;i++)T(2600,.07,'sine',.07,i*.13,3800)}
  if(kind==='dog'){T(420,.13,'sawtooth',.06,0,220);T(400,.13,'sawtooth',.06,.24,210)}
@@ -66,12 +77,12 @@ function drawBalloon(k){if(talk.i<0||talk.t<=0)return;const a=TALKERS[talk.i];k.
  k.fillStyle='#2b2463';k.textAlign='left';k.textBaseline='middle';lines.forEach((l,j)=>k.fillText(l,bx+18,by+28+j*32));k.restore()}
 cv.addEventListener('pointerdown',e=>{if(hero.power!=='talk')return;const p=P2.point(cv,e);const i=TALKERS.findIndex(a=>Math.hypot(p.x-a.x,p.y-a.y)<48);if(i<0)return;
  const a=TALKERS[i],n=talk.count[i]=(talk.count[i]??-1)+1;talk.i=i;talk.text=a.lines[n%a.lines.length].replaceAll('{H}',heroName());talk.t=6;
- animalSound(a.snd);P2.burst(parts,a.x,a.y-20,10,['#ff6b8b','#ffd23f','#fff']);setTimeout(()=>{if(talk.i===i)P2.say(talk.text)},700);$('#hero-status').textContent=`${a.n}가 말했어요: ${talk.text}`});
+ const dur=playAnimal(a.snd);P2.burst(parts,a.x,a.y-20,10,['#ff6b8b','#ffd23f','#fff']);setTimeout(()=>{if(talk.i===i)P2.say(talk.text)},dur*1000+200);$('#hero-status').textContent=`${a.n}가 말했어요: ${talk.text}`});
 cv.addEventListener('pointermove',e=>{if(hero.power!=='talk'){cv.style.cursor='';return}const p=P2.point(cv,e);cv.style.cursor=TALKERS.some(a=>Math.hypot(p.x-a.x,p.y-a.y)<48)?'pointer':'default'});
 function setH(k,v){hero[k]=v;keep();name();P2.burst(parts,400,230,24);P2.magic()}
 function name(){$('#hero-name').textContent=`✨ ${heroName()} ✨`}
 const syncs=[
- P2.chips($('#hero-power'),POWERS.map(([k,n])=>[k,n]),()=>hero.power,v=>{setH('power',v);talk.i=-1;$('#hero-status').textContent=v==='talk'?'🐾 동물 친구를 눌러 보세요. 동물 소리와 함께 이야기를 들려줘요!':'';P2.say(v==='talk'?`동물과 말하는 힘! 동물 친구를 눌러 보세요.`:`${power(v)[1].slice(2).trim()}! ${heroName()}`)}),
+ P2.chips($('#hero-power'),POWERS.map(([k,n])=>[k,n]),()=>hero.power,v=>{setH('power',v);talk.i=-1;if(v==='talk')loadSounds();$('#hero-status').textContent=v==='talk'?'🐾 동물 친구를 눌러 보세요. 진짜 동물 소리가 나고, 말주머니로 이야기를 들려줘요!':'';P2.say(v==='talk'?`동물과 말하는 힘! 동물 친구를 눌러 보세요.`:`${power(v)[1].slice(2).trim()}! ${heroName()}`)}),
  P2.chips($('#hero-char'),CHARS.map(([k,n])=>[k,n]),()=>hero.char,v=>setH('char',v)),
  P2.chips($('#hero-cape'),CAPES.map(([k,n])=>[k,n,k]),()=>hero.cape,v=>setH('cape',v)),
  P2.chips($('#hero-mark'),MARKS,()=>hero.mark,v=>setH('mark',v)),

@@ -110,3 +110,5 @@ main{max-width:1120px;margin:0 auto;padding:28px clamp(12px,3vw,32px) 40px}
 
 .sub-opt{background:#ffffffb3;border:3px dashed var(--lilac);border-radius:20px;padding:8px 12px}
 .actions2 button:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
+
+.credit2{font-size:12px;opacity:.75;margin:4px 0 0}
