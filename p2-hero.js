@@ -39,10 +39,39 @@ P2.drawHero=(k,t,cx,floor,s=1,h=hero)=>{const save=hero;hero=h;k.save();k.transl
 
 // ════════ 나의 히어로 만들기 ════════
 const cv=$('#hero-canvas'),c=cv.getContext('2d'),W=cv.width,H=cv.height,parts=[];
+// ── 동물과 말하는 힘: 동물을 누르면 소리와 말주머니 ──
+const TALKERS=[
+ {e:'🐦',n:'새',x:110,y:150,snd:'bird',lines:['짹짹! {H}님, 우리 둥지가 높은 나무에 있어요. 아기 새들이 날기 연습을 해요!','짹짹! 하늘 위에서 보면 마을이 아주 작아 보여요.','짹짹! 아침마다 노래를 불러서 친구들을 깨워 줘요.']},
+ {e:'🐶',n:'강아지',x:150,y:320,snd:'dog',lines:['멍멍! 공 던지기 놀이 할래요? 저는 공을 제일 잘 잡아요!','멍멍! {H}님, 제 친구 고양이가 길을 잃었대요. 같이 찾아 줄래요?','멍멍! 산책 가는 시간이 제일 기다려져요.']},
+ {e:'🐸',n:'개구리',x:250,y:445,snd:'frog',lines:['개굴개굴! 비 오는 날이 제일 신나요. 웅덩이에서 첨벙첨벙!','개굴! 연못이 깨끗해지면 친구들이 더 많이 놀러 와요.','개굴개굴! 저는 올챙이였을 때 꼬리가 있었어요.']},
+ {e:'🐱',n:'고양이',x:690,y:150,snd:'cat',lines:['야옹~ 햇볕 드는 창가에서 낮잠 자는 게 제일 좋아요.','야옹! 높은 데 올라가면 내려오기가 무서워요. 도와줄 거죠?','야옹~ {H}님 망토가 정말 멋져요!']},
+ {e:'🐮',n:'소',x:650,y:320,snd:'cow',lines:['음메~ 넓은 풀밭에서 풀을 먹으면 배가 든든해요.','음메! {H}님은 어떤 초능력이 제일 좋아요?','음메~ 친구들과 나란히 서서 구름 구경을 해요.']},
+ {e:'🐷',n:'돼지',x:560,y:445,snd:'pig',lines:['꿀꿀! 진흙 놀이는 정말 재미있어요!','꿀꿀! 맛있는 사과를 친구들과 나눠 먹었어요.','꿀꿀! {H}님, 우리 같이 숨바꼭질 할래요?']}];
+const talk={i:-1,text:'',t:0,count:{}};
+function animalSound(kind){const T=P2.tone;
+ if(kind==='bird'){for(let i=0;i<3;i++)T(2600,.07,'sine',.07,i*.13,3800)}
+ if(kind==='dog'){T(420,.13,'sawtooth',.06,0,220);T(400,.13,'sawtooth',.06,.24,210)}
+ if(kind==='frog'){for(let i=0;i<2;i++){T(170,.09,'square',.05,i*.28,120);T(200,.09,'square',.04,i*.28+.1,130)}}
+ if(kind==='cat'){T(520,.25,'triangle',.08,0,840);T(840,.38,'triangle',.08,.24,430)}
+ if(kind==='cow'){T(150,.9,'sawtooth',.06,0,105)}
+ if(kind==='pig'){for(let i=0;i<3;i++)T(330,.08,'square',.05,i*.11,240)}}
+function wrap(k,text,maxW){const out=[];let line='';for(const w of text.split(' ')){const tryL=line?line+' '+w:w;if(k.measureText(tryL).width>maxW&&line){out.push(line);line=w}else line=tryL}if(line)out.push(line);return out}
+function drawTalkers(k,t){TALKERS.forEach((a,i)=>{const on=talk.i===i&&talk.t>0;const hop=on?Math.abs(Math.sin(t*10))*-18:Math.sin(t*3+i)*5;
+  k.fillStyle='#ffffff99';k.beginPath();k.ellipse(a.x,a.y+30,32,9,0,0,Math.PI*2);k.fill();k.fillStyle='#000';P2.emoji(k,a.e,a.x,a.y+hop,on?66:58);
+  if(!on){k.fillStyle='#fff';k.strokeStyle='#2b2463';k.lineWidth=2;P2.round(k,a.x+18,a.y-50+hop,34,26,13);k.fill();k.stroke();P2.emoji(k,'💬',a.x+35,a.y-37+hop,16)}})}
+function drawBalloon(k){if(talk.i<0||talk.t<=0)return;const a=TALKERS[talk.i];k.save();k.globalAlpha=Math.min(1,talk.t*2);k.font=`24px ${P2.FONT}`;const lines=wrap(k,talk.text,300);
+ const w=Math.max(...lines.map(l=>k.measureText(l).width))+36,h=lines.length*32+26;const below=a.y<250;let bx=a.x<400?a.x+40:a.x-40-w,by=below?a.y+44:Math.max(14,Math.min(H-h-14,a.y-h-30));
+ k.fillStyle='#fff';k.strokeStyle='#2b2463';k.lineWidth=4;k.beginPath();k.roundRect(bx,by,w,h,22);k.fill();k.stroke();
+ const tx=a.x<400?bx+18:bx+w-18,ey=below?by+2:by+h-2;k.beginPath();k.moveTo(tx-10,ey);k.lineTo(a.x+(a.x<400?16:-16),below?a.y+24:a.y-26);k.lineTo(tx+10,ey);k.closePath();k.fill();k.stroke();k.fillStyle='#fff';k.fillRect(tx-8,below?by:by+h-6,16,6);
+ k.fillStyle='#2b2463';k.textAlign='left';k.textBaseline='middle';lines.forEach((l,j)=>k.fillText(l,bx+18,by+28+j*32));k.restore()}
+cv.addEventListener('pointerdown',e=>{if(hero.power!=='talk')return;const p=P2.point(cv,e);const i=TALKERS.findIndex(a=>Math.hypot(p.x-a.x,p.y-a.y)<48);if(i<0)return;
+ const a=TALKERS[i],n=talk.count[i]=(talk.count[i]??-1)+1;talk.i=i;talk.text=a.lines[n%a.lines.length].replaceAll('{H}',heroName());talk.t=6;
+ animalSound(a.snd);P2.burst(parts,a.x,a.y-20,10,['#ff6b8b','#ffd23f','#fff']);setTimeout(()=>{if(talk.i===i)P2.say(talk.text)},700);$('#hero-status').textContent=`${a.n}가 말했어요: ${talk.text}`});
+cv.addEventListener('pointermove',e=>{if(hero.power!=='talk'){cv.style.cursor='';return}const p=P2.point(cv,e);cv.style.cursor=TALKERS.some(a=>Math.hypot(p.x-a.x,p.y-a.y)<48)?'pointer':'default'});
 function setH(k,v){hero[k]=v;keep();name();P2.burst(parts,400,230,24);P2.magic()}
 function name(){$('#hero-name').textContent=`✨ ${heroName()} ✨`}
 const syncs=[
- P2.chips($('#hero-power'),POWERS.map(([k,n])=>[k,n]),()=>hero.power,v=>{setH('power',v);P2.say(`${power(v)[1].slice(2).trim()}! ${heroName()}`)}),
+ P2.chips($('#hero-power'),POWERS.map(([k,n])=>[k,n]),()=>hero.power,v=>{setH('power',v);talk.i=-1;$('#hero-status').textContent=v==='talk'?'🐾 동물 친구를 눌러 보세요. 동물 소리와 함께 이야기를 들려줘요!':'';P2.say(v==='talk'?`동물과 말하는 힘! 동물 친구를 눌러 보세요.`:`${power(v)[1].slice(2).trim()}! ${heroName()}`)}),
  P2.chips($('#hero-char'),CHARS.map(([k,n])=>[k,n]),()=>hero.char,v=>setH('char',v)),
  P2.chips($('#hero-cape'),CAPES.map(([k,n])=>[k,n,k]),()=>hero.cape,v=>setH('cape',v)),
  P2.chips($('#hero-mark'),MARKS,()=>hero.mark,v=>setH('mark',v)),
@@ -63,10 +92,10 @@ function effect(k,t){const p=hero.power;
  if(p==='fly'){k.strokeStyle='#ffffffcc';k.lineWidth=5;k.lineCap='round';for(let i=0;i<6;i++){const y=(t*300+i*90)%520;k.beginPath();k.moveTo(250+i*60,y);k.lineTo(250+i*60,y+40);k.stroke()}}
  if(p==='grow'){for(let i=0;i<7;i++){const x=110+i*100,g=(Math.sin(t*1.5+i)+1)/2;k.strokeStyle='#2a9d5c';k.lineWidth=5;k.beginPath();k.moveTo(x,H-40);k.lineTo(x,H-40-g*60);k.stroke();if(g>.4)P2.emoji(k,['🌷','🌻','🌼'][i%3],x,H-50-g*60,22+g*22)}}
  if(p==='freeze'){P2.emoji(k,'⏰',640,120,70);k.fillStyle='#ffffffdd';for(let i=0;i<20;i++){P2.star(k,(i*97)%800,(i*53)%400+30,7,3,6)}P2.text(k,'멈춰라!',640,190,34,'#3a86ff')}
- if(p==='talk'){[['🐦',600,120],['🐿️',660,360],['🐶',140,360],['🐢',90,200]].forEach(([e,x,y],i)=>{const b=Math.sin(t*3+i)*6;P2.emoji(k,e,x,y+b,52);k.fillStyle='#fff';P2.round(k,x-34,y-80+b,68,40,20);k.fill();P2.emoji(k,['💖','🎵','😊','👋'][i],x,y-60+b,26)})}
+ if(p==='talk')drawTalkers(k,t);
  if(p==='weather'){const s=(Math.sin(t*.8)+1)/2;k.globalAlpha=1-s;for(let i=0;i<30;i++){k.strokeStyle='#5aa9e6';k.lineWidth=3;const x=(i*53)%800,y=(t*400+i*71)%480;k.beginPath();k.moveTo(x,y);k.lineTo(x-6,y+18);k.stroke()}k.globalAlpha=s;['#ff5c5c','#ffb14d','#ffe14d','#6fdc7a','#5ab0ff','#9b7bff'].forEach((col,i)=>{k.strokeStyle=col;k.lineWidth=14;k.beginPath();k.arc(400,520,420-i*14,Math.PI,0);k.stroke()});P2.emoji(k,'☀️',680,90,80);k.globalAlpha=1}
  if(p==='clean'){for(let i=0;i<8;i++){const a=t*1.5+i*.785;P2.bubble(k,400+Math.cos(a)*180,260+Math.sin(a)*90,16+i%3*6,'#9be7ff',t*4+i)}k.fillStyle='#ffd23f';for(let i=0;i<6;i++)P2.star(k,400+Math.cos(t*2+i)*230,250+Math.sin(t*2+i)*140,12,5)}}
-P2.loop('hero','make',(t,dt)=>{sky(c,t,W,H);effect(c,t);P2.drawHero(c,t,400,H-60,1.05);P2.drawParts(c,parts,dt)});
+P2.loop('hero','make',(t,dt)=>{sky(c,t,W,H);effect(c,t);P2.drawHero(c,t,400,H-60,1.05);if(hero.power==='talk'){talk.t-=dt;drawBalloon(c)}P2.drawParts(c,parts,dt)});
 
 // ════════ 세상을 바꿔요 미션 ════════
 const mv=$('#mission-canvas'),m=mv.getContext('2d'),MW=mv.width,MH=mv.height;
