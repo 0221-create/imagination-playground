@@ -294,11 +294,19 @@ const Ending: React.FC = () => {
 		<AbsoluteFill>
 			<SkyBG />
 			<BubbleField count={20} seed="end" emoji />
-			<AbsoluteFill style={{alignItems: 'center', justifyContent: 'center', flexDirection: 'column', gap: 46}}>
+			<AbsoluteFill style={{alignItems: 'center', justifyContent: 'center', flexDirection: 'column', gap: 34}}>
 				<div style={{transform: `scale(${a})`}}>
-					<Logo scale={1.05} />
+					<Logo scale={0.9} />
 				</div>
-				<Title size={70} color="#fff" style={{transform: `scale(${b})`, textShadow: `0 6px 0 ${C.ink}`, WebkitTextStroke: `10px ${C.ink}`, paintOrder: 'stroke fill'}}>
+				<div style={{transform: `scale(${b})`, background: C.paper, border: `6px solid ${C.ink}`, borderRadius: 40, boxShadow: `0 10px 0 ${C.ink}`, padding: '18px 44px', textAlign: 'center'}}>
+					<Title size={58} color={C.violet}>
+						현실에서 이루어질 수 없는 상상을
+					</Title>
+					<Title size={58} color={C.coral}>
+						상상 놀이터에서 실현해요
+					</Title>
+				</div>
+				<Title size={52} color="#fff" style={{opacity: c, textShadow: `0 5px 0 ${C.ink}`, WebkitTextStroke: `9px ${C.ink}`, paintOrder: 'stroke fill'}}>
 					오늘은 어떤 상상을 해 볼까요?
 				</Title>
 				<div style={{transform: `translateY(${(1 - c) * 40}px)`, opacity: c}}>
@@ -314,7 +322,7 @@ const Ending: React.FC = () => {
 const ALL_TEXT =
 	'두근두근 상상 놀이터 초등 1학년 「상상」 수업 놀이터 누가 쓰나요? 1학년 어린이 선생님 글을 다 몰라도 듣고 누르며 놀아요 그리고, 만들고, 게임하며 상상해요 모은 별로 신나게 도전해요 8가지 상상 수업 활동과 활동지 온라인 학급으로 작품을 받아요 한마디 남기고 우리 반에 전시해요 무엇이 좋을까요? 설치 없이 바로 주소 하나로 교실 컴퓨터·태블릿 어디서나 듣고 누르는 놀이 안내 음성, 진짜 동물 소리, 별 모으기 8가지 상상 주제 주제마다 만들기 활동과 게임이 함께 우리 반이 함께 선생님께 보내고 전시관·무대에서 같이 봐요 상상 놀이터 1 2 네 가지 상상 수업 새로 나온 놀이와 게임 ' +
 	[...ONE, ...TWO].map((s) => s.chip + s.head + s.desc).join(' ') +
-	' 우리 반과 함께해요 만들기 선생님께 보내기 확인·한마디 우리 반 전시 오늘은 어떤 상상을 해 볼까요? 0221-create.github.io/imagination-playground ✔ → 「」';
+	' 우리 반과 함께해요 만들기 선생님께 보내기 확인·한마디 우리 반 전시 현실에서 이루어질 수 없는 상상을 상상 놀이터에서 실현해요 오늘은 어떤 상상을 해 볼까요? 0221-create.github.io/imagination-playground ✔ → 「」';
 waitForFonts(ALL_TEXT);
 
 const seq = (k: keyof typeof T) => ({from: T[k][0], durationInFrames: T[k][1] - T[k][0]});
